@@ -6,8 +6,8 @@
 // cells it drew this frame; the ocean discards its pixels inside them. The ocean reaches a
 // couple of metres into each cell, under the terrain's water (which sits a few centimetres up),
 // so float error can never open a gap at a cell edge.
-#ifndef CIRRUSFS_OCEAN_CELLS_INCLUDED
-#define CIRRUSFS_OCEAN_CELLS_INCLUDED
+#ifndef SORAFLIGHTLAB_OCEAN_CELLS_INCLUDED
+#define SORAFLIGHTLAB_OCEAN_CELLS_INCLUDED
 
 float4x4 _OceanUnityToEcef;      // rotation only: Unity world direction -> ECEF direction (OceanSphere)
 float3 _OceanOriginEcef;         // ECEF of Unity (0, 0, 0), metres (OceanSphere)

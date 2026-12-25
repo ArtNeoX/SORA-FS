@@ -3,7 +3,7 @@ using Unity.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace CirrusFS.TimeOfDay.Tests
+namespace SoraFlightLab.TimeOfDay.Tests
 {
     /// The ambient projection must produce what Unity's lighting expects from
     /// RenderSettings.ambientProbe: for each normal, the cosine-weighted average radiance

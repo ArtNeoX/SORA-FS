@@ -428,7 +428,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7bc74630b956985448d361086589430d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CirrusFS.TimeOfDay::CirrusFS.TimeOfDay.TimeOfDayClock
+  m_EditorClassIdentifier: SoraFlightLab.TimeOfDay::SoraFlightLab.TimeOfDay.TimeOfDayClock
   startFrom: 0
   zone: 1
   year: 2026
@@ -451,7 +451,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: db6087f4793baa64eb2944ec1642c4bc, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CirrusFS.TimeOfDay::CirrusFS.TimeOfDay.TimeOfDaySystem
+  m_EditorClassIdentifier: SoraFlightLab.TimeOfDay::SoraFlightLab.TimeOfDay.TimeOfDaySystem
   profile: {fileID: 11400000, guid: 614379848d44b0b439916feb270710e2, type: 2}
   quality: {fileID: 11400000, guid: b6840973bdb88e74cb8a764fce651a59, type: 2}
   viewCamera: {fileID: 0}
@@ -468,7 +468,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5be6accd07b4e94488f94e2d93c9e420, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CirrusFS.TimeOfDay::CirrusFS.TimeOfDay.SunMoonController
+  m_EditorClassIdentifier: SoraFlightLab.TimeOfDay::SoraFlightLab.TimeOfDay.SunMoonController
   system: {fileID: 3102729843558650486}
   sunLight: {fileID: 2722093699481043075}
   moonLight: {fileID: 2080052212719900171}
@@ -483,7 +483,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aba57e145b388e046b6f6b53ecb2233c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CirrusFS.TimeOfDay::CirrusFS.TimeOfDay.AtmosphereRenderer
+  m_EditorClassIdentifier: SoraFlightLab.TimeOfDay::SoraFlightLab.TimeOfDay.AtmosphereRenderer
   system: {fileID: 3102729843558650486}
   sunMoon: {fileID: 2085105903905217059}
   lutCompute: {fileID: 7200000, guid: 70fbb2835ca0ecc4f9b861aaecd4a5da, type: 3}
@@ -501,7 +501,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a469ec99bdb8fe049aef0769ca4c8589, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CirrusFS.TimeOfDay::CirrusFS.TimeOfDay.EnvironmentLighting
+  m_EditorClassIdentifier: SoraFlightLab.TimeOfDay::SoraFlightLab.TimeOfDay.EnvironmentLighting
   system: {fileID: 3102729843558650486}
   atmosphere: {fileID: 2857715055634132828}
   sunMoon: {fileID: 2085105903905217059}
@@ -519,7 +519,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5a978f0f5e5cf6b4c93f05afc13657cc, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CirrusFS.TimeOfDay::CirrusFS.TimeOfDay.ExposureController
+  m_EditorClassIdentifier: SoraFlightLab.TimeOfDay::SoraFlightLab.TimeOfDay.ExposureController
   system: {fileID: 3102729843558650486}
   inCockpit: 0
 --- !u!114 &6051073272275251704
@@ -533,7 +533,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2b68007755860cf489a178e7cfd5e1fb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CirrusFS.TimeOfDay::CirrusFS.TimeOfDay.TimeOfDayDebugControls
+  m_EditorClassIdentifier: SoraFlightLab.TimeOfDay::SoraFlightLab.TimeOfDay.TimeOfDayDebugControls
   system: {fileID: 3102729843558650486}
   overlay: {fileID: 3026580872169772117}
   tiers:
@@ -552,6 +552,6 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e90ae1cf525803248937b92fcc0e620b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CirrusFS.TimeOfDay::CirrusFS.TimeOfDay.TimeOfDayDebugOverlay
+  m_EditorClassIdentifier: SoraFlightLab.TimeOfDay::SoraFlightLab.TimeOfDay.TimeOfDayDebugOverlay
   system: {fileID: 3102729843558650486}
   sliders: 1

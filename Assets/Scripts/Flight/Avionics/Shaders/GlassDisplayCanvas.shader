@@ -1,6 +1,6 @@
 // Off-screen passes for GlassDisplay. Never put on a scene renderer: HDRP would draw every
-// untagged pass of it. The screen itself uses CirrusFS/GlassDisplayScreen.
-Shader "Hidden/CirrusFS/GlassDisplayCanvas"
+// untagged pass of it. The screen itself uses SoraFlightLab/GlassDisplayScreen.
+Shader "Hidden/SoraFlightLab/GlassDisplayCanvas"
 {
     Properties
     {

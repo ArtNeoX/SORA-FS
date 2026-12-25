@@ -1,7 +1,7 @@
 using System;
-using CirrusFS.Geo;
+using SoraFlightLab.Geo;
 
-namespace CirrusFS.TimeOfDay
+namespace SoraFlightLab.TimeOfDay
 {
     /// Where the Moon is at a given instant, geocentric.
     public struct MoonEphemeris

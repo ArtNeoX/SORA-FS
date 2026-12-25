@@ -2,7 +2,7 @@
 // cell of the camera image, from a 4x4 grid of bilinear taps. The image is pre-exposed, so the
 // current pre-exposure is divided out: the meter reads the scene's own luminance and exposure
 // changes cannot feed back into it. ExposureController reads the target back and averages it.
-Shader "Hidden/CirrusFS/TimeOfDay/ExposureMeter"
+Shader "Hidden/SoraFlightLab/TimeOfDay/ExposureMeter"
 {
     SubShader
     {

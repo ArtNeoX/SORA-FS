@@ -2,7 +2,7 @@ using System;
 using NUnit.Framework;
 using UnityEngine;
 
-namespace CirrusFS.Geo.Tests
+namespace SoraFlightLab.Geo.Tests
 {
     public class GeoMathTests
     {

@@ -1,10 +1,10 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace CirrusFS.Flight
+namespace SoraFlightLab.Flight
 {
     /// Drives the A320ceo model's Animator (A320CEO.controller, built by
-    /// CirrusFS > Build A320 Animator Controller) from the flight model and the gear.
+    /// SoraFlightLab > Build A320 Animator Controller) from the flight model and the gear.
     ///
     /// Every controller layer holds one imported clip played by motion time, so each Animator
     /// parameter is a clip position, frame / 60 (clips are 60 frames at 30 fps). Frame 0 of the

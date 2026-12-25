@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace CirrusFS.Geo
+namespace SoraFlightLab.Geo
 {
     /// A 2D vector in double: east/north metres in an airport's tangent plane.
     public readonly struct Double2

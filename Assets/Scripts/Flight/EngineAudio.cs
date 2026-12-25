@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace CirrusFS.Flight
+namespace SoraFlightLab.Flight
 {
     /// Drives the looping jet sample from the throttle lever: pitch ramps across
     /// minPitch..maxPitch and volume across idleVolume..1, both eased so the turbine

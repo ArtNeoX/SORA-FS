@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace CirrusFS.TimeOfDay
+namespace SoraFlightLab.TimeOfDay
 {
     /// Keyboard shortcuts for looking at the time-of-day system in play mode. Keys are chosen to
     /// stay clear of the sim's own (letters, digits, F1):

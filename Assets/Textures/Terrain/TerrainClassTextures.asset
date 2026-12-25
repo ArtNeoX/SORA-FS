@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ef63193f8a61dc144934d31b3fa22da2, type: 3}
   m_Name: TerrainClassTextures
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Geo.TerrainClassTextures
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Geo.TerrainClassTextures
   textureSize: 512
   referenceLatitude: 80
   classes:

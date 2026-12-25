@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 
-namespace CirrusFS.Flight.EditorTools
+namespace SoraFlightLab.Flight.EditorTools
 {
     /// Builds A320CEO.controller from the clips imported with the A320 model: one override layer
     /// per A320AnimationDriver channel, each a single state whose clip is scrubbed by a float
@@ -33,7 +33,7 @@ namespace CirrusFS.Flight.EditorTools
                 .FirstOrDefault();
         }
 
-        [MenuItem("CirrusFS/Build A320 Animator Controller")]
+        [MenuItem("SoraFlightLab/Build A320 Animator Controller")]
         public static void Build()
         {
             string modelPath = FindModelPath();

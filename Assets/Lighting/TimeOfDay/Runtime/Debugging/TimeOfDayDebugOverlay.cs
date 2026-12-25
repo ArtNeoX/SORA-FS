@@ -2,7 +2,7 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.Profiling;
 
-namespace CirrusFS.TimeOfDay
+namespace SoraFlightLab.TimeOfDay
 {
     /// On-screen readout of the time-of-day system: time, sun and moon, exposure, fog, and what
     /// each subsystem costs (CPU from the profiler markers, GPU from the command-buffer samples,

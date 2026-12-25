@@ -4,7 +4,7 @@ using System.IO;
 using System.IO.MemoryMappedFiles;
 using UnityEngine;
 
-namespace CirrusFS.Geo
+namespace SoraFlightLab.Geo
 {
     // ---- manifest (written by SceneryDataGen/terrain_exporter_v2, format 2) ---------------
 

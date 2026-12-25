@@ -1,6 +1,6 @@
 # Time of day
 
-Sun, moon, sky, fog, ambient light, reflections and exposure for CirrusFS, in URP. One
+Sun, moon, sky, fog, ambient light, reflections and exposure for SoraFlightLab, in URP. One
 `AtmosphereModel` (Hillaire 2020 / Bruneton) feeds everything: the sky, the distance haze, the
 colour of sunlight and the ambient all come from the same numbers, so they agree at every time of
 day and altitude.
@@ -13,7 +13,7 @@ day and altitude.
 2. Set `View Camera` on the TimeOfDaySystem, or leave it empty to use `Camera.main`. That camera
    needs **HDR on** and **Post Processing on** (URP camera settings).
 3. The URP renderer (`URP_Renderer.asset`) must carry the **TimeOfDay** renderer feature, with its
-   two shaders assigned (`Hidden/CirrusFS/TimeOfDay/AerialPerspective` and `.../ExposureMeter`).
+   two shaders assigned (`Hidden/SoraFlightLab/TimeOfDay/AerialPerspective` and `.../ExposureMeter`).
    It is already set up in this project.
 4. Lights the system does not drive itself (landing, taxi, strobe, runway, cockpit flood): add
    `PreExposedLight` and set its intensity. Glowing materials (displays, light lenses): add

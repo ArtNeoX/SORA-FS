@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace CirrusFS.TimeOfDay
+namespace SoraFlightLab.TimeOfDay
 {
     /// Physical description of the atmosphere: a spherical shell with exponential Rayleigh and
     /// Mie layers and a tent-shaped ozone layer. Defaults are Earth's, as used by Hillaire 2020

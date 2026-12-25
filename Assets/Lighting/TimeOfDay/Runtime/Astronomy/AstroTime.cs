@@ -1,7 +1,7 @@
 using System;
-using CirrusFS.Geo;
+using SoraFlightLab.Geo;
 
-namespace CirrusFS.TimeOfDay
+namespace SoraFlightLab.TimeOfDay
 {
     /// Time scales and Earth orientation for the ephemerides. Everything is in double and in
     /// degrees unless a name says otherwise.

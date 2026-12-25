@@ -273,7 +273,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 766f6c2b5baee8c4491a437d325e307d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Sim.SelectionListItem
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Sim.SelectionListItem
   button: {fileID: 736048388275890816}
   background: {fileID: 2324197416504500619}
   iconImage: {fileID: 7005987166435582320}

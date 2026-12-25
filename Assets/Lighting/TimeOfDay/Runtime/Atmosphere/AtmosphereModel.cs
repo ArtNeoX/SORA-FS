@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace CirrusFS.TimeOfDay
+namespace SoraFlightLab.TimeOfDay
 {
     /// The single source of truth for what the atmosphere does to light. Every subsystem -
     /// sun and moon colour, sky, aerial perspective, ambient, reflections - reads from here so

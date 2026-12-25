@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace CirrusFS.Sim
+namespace SoraFlightLab.Sim
 {
     /// Contents of one aircraft folder's aircraft.json, X-Plane style: the folder is the unit
     /// of installation, and it carries its own metadata and icon.

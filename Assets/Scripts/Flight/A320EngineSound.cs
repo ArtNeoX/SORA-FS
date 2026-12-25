@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace CirrusFS.Flight
+namespace SoraFlightLab.Flight
 {
     /// Layered CFM56-5B engine sound for the A320. Three looping samples (idle, mid,
     /// buzzsaw) are crossfaded and pitched from the engines' actual thrust, not the

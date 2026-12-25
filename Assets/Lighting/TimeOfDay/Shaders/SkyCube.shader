@@ -3,7 +3,7 @@
 // EnvironmentLighting, one full-screen triangle per face. Pre-exposed by _TOD_CubeFace.z, the
 // exposure at the time of the render (Unity clamps reflection intensities, so the cube has to
 // carry it); EnvironmentLighting divides it back out of the ambient.
-Shader "Hidden/CirrusFS/TimeOfDay/SkyCube"
+Shader "Hidden/SoraFlightLab/TimeOfDay/SkyCube"
 {
     SubShader
     {

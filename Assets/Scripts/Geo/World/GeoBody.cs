@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace CirrusFS.Geo
+namespace SoraFlightLab.Geo
 {
     /// A rigidbody that lives on the globe: its position is ECEF in double, and gravity pulls
     /// it toward the Earth's centre instead of along Unity's fixed -Y.

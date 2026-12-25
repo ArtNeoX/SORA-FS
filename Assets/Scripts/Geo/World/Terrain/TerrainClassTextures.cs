@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace CirrusFS.Geo
+namespace SoraFlightLab.Geo
 {
     /// Ground textures for the terrain's land classes. Assign the asset to GlobeTerrain.
     ///
@@ -12,7 +12,7 @@ namespace CirrusFS.Geo
     /// and shrinks by cos(ref)/cos(lat) away from it (about 5 % across Korea).
     ///
     /// Edits apply live in play mode.
-    [CreateAssetMenu(menuName = "CirrusFS/Terrain Class Textures", fileName = "TerrainClassTextures")]
+    [CreateAssetMenu(menuName = "SoraFlightLab/Terrain Class Textures", fileName = "TerrainClassTextures")]
     public class TerrainClassTextures : ScriptableObject
     {
         public enum ColourSource

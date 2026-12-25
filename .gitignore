@@ -83,3 +83,9 @@ crashlytics-build.properties
 # Python tool caches and IDE folders under SceneryDataGen
 __pycache__/
 /SceneryDataGen/**/.idea/
+
+# Unity regenerates the solution under the folder name until the folder itself is renamed
+/CirrusFS.slnx
+
+# Flight recordings of the lab; the aircraft files themselves are worth keeping.
+/FlightLabData/aircraft/*/results/flights/

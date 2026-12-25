@@ -3,7 +3,7 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-namespace CirrusFS.Geo.EditorTools
+namespace SoraFlightLab.Geo.EditorTools
 {
     /// Bakes the two tiling wave normal maps the ocean shader scrolls.
     ///
@@ -17,7 +17,7 @@ namespace CirrusFS.Geo.EditorTools
         public const string PathA = Folder + "/WaveNormal_A.png";
         public const string PathB = Folder + "/WaveNormal_B.png";
 
-        [MenuItem("CirrusFS/Ocean/Bake Wave Normal Maps")]
+        [MenuItem("SoraFlightLab/Ocean/Bake Wave Normal Maps")]
         public static void BakeAll()
         {
             Directory.CreateDirectory(Folder);
@@ -111,7 +111,7 @@ namespace CirrusFS.Geo.EditorTools
         }
 
         /// Import settings for the equirectangular world image used by the debug mini-map.
-        [MenuItem("CirrusFS/Ocean/Configure World Map Import")]
+        [MenuItem("SoraFlightLab/Ocean/Configure World Map Import")]
         public static void ConfigureWorldMap()
         {
             const string path = "Assets/Textures/World/BlueMarble_5400x2700.jpg";

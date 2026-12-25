@@ -900,7 +900,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 482ecee62096e824bb38376810907d8c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CirrusFS.TimeOfDay::CirrusFS.TimeOfDay.Testing.TimeOfDayTestBootstrap
+  m_EditorClassIdentifier: SoraFlightLab.TimeOfDay::SoraFlightLab.TimeOfDay.Testing.TimeOfDayTestBootstrap
   latitude: 35.5533
   longitude: 139.7811
 --- !u!4 &825326717

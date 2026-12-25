@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace CirrusFS.TimeOfDay
+namespace SoraFlightLab.TimeOfDay
 {
     public enum QualityTier { Low, Medium, High }
     public enum ShadowResolutionTier { _1024 = 1024, _2048 = 2048, _4096 = 4096 }
@@ -10,7 +10,7 @@ namespace CirrusFS.TimeOfDay
     /// The cost: resolution and update cadence of every subsystem. One asset per tier
     /// (Low / Medium / High); the profile decides the look, this decides how finely it is
     /// computed. Fields are added as each subsystem lands.
-    [CreateAssetMenu(menuName = "CirrusFS/Time of Day/Quality Tier", fileName = "TimeOfDayQuality")]
+    [CreateAssetMenu(menuName = "SoraFlightLab/Time of Day/Quality Tier", fileName = "TimeOfDayQuality")]
     public class TimeOfDayQuality : ScriptableObject
     {
         public QualityTier tier = QualityTier.Medium;

@@ -3,7 +3,7 @@ using System.IO;
 using NUnit.Framework;
 using UnityEngine;
 
-namespace CirrusFS.Geo.Tests
+namespace SoraFlightLab.Geo.Tests
 {
     /// The terrain data layer and chunk builder, on two tiny synthetic tiles written in the
     /// exporter's format 2 (+37+127 and +37+128, sharing the lon = 128 edge).

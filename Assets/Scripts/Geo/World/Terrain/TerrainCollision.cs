@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace CirrusFS.Geo
+namespace SoraFlightLab.Geo
 {
     /// Collision for the terrain under a target (the aircraft): MeshColliders for the 3 x 3
     /// finest-level chunks around it, built with the same TerrainChunkBuilder code as the

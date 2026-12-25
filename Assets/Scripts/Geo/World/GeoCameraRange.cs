@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace CirrusFS.Geo
+namespace SoraFlightLab.Geo
 {
     /// Sets the camera's far plane from its height above the ellipsoid, every frame.
     ///

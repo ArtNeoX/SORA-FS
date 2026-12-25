@@ -1,7 +1,7 @@
-using CirrusFS.Geo;
+using SoraFlightLab.Geo;
 using UnityEngine;
 
-namespace CirrusFS.Flight.Avionics
+namespace SoraFlightLab.Flight.Avionics
 {
     /// Airbus A320 Primary Flight Display. Put it on the CockpitData/PFD empty.
     ///

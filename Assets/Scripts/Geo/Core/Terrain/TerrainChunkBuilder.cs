@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace CirrusFS.Geo
+namespace SoraFlightLab.Geo
 {
     /// Output of one chunk build, reused between builds. Positions and normals are in the
     /// chunk's local frame: offsets from `Centre` along (East, Up, North), as for ocean chunks.

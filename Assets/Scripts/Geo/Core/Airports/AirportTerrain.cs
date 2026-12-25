@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace CirrusFS.Geo
+namespace SoraFlightLab.Geo
 {
     /// Class ids the airport frames can show, resolved from the terrain's class names.
     public struct AirportFrameClasses

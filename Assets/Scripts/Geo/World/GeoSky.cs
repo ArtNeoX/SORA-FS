@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace CirrusFS.Geo
+namespace SoraFlightLab.Geo
 {
     /// Keeps the sun fixed relative to the Earth and fades the sky to black with altitude.
     ///

@@ -1,4 +1,4 @@
-"""Starter ground textures for the CirrusFS terrain (seamless, procedural).
+"""Starter ground textures for the SoraFlightLab terrain (seamless, procedural).
 
 Writes 512 x 512 tiling PNGs into Assets/Textures/Terrain. They are placeholders made of
 filtered noise, meant to be replaced by real aerial or ground textures; each one is

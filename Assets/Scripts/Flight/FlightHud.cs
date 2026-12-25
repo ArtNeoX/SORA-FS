@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace CirrusFS.Flight
+namespace SoraFlightLab.Flight
 {
     /// Flight readout plus the X-Plane style mouse-control box. Presentation only;
     /// the controller owns the mouse state and box geometry.

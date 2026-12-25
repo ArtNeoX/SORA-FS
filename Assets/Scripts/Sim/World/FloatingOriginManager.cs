@@ -1,12 +1,12 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using CirrusFS.Geo;
+using SoraFlightLab.Geo;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 
-namespace CirrusFS.Sim
+namespace SoraFlightLab.Sim
 {
     /// Keeps the CAMERA near Unity (0,0,0) on a round Earth.
     ///

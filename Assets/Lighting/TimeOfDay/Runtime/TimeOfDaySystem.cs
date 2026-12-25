@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace CirrusFS.TimeOfDay
+namespace SoraFlightLab.TimeOfDay
 {
     /// Root of the time-of-day prefab. Owns the presets, the weather inputs and the one
     /// AtmosphereModel every subsystem reads; the subsystems are components on this object or

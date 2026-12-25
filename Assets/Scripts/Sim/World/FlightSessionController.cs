@@ -1,15 +1,15 @@
-using CirrusFS.Flight;
-using CirrusFS.Geo;
+using SoraFlightLab.Flight;
+using SoraFlightLab.Geo;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace CirrusFS.Sim
+namespace SoraFlightLab.Sim
 {
     /// Wires the menu to the world: takes the Fly request, spawns through FlightSpawner, hands
     /// the new aircraft to the camera, the HUD and the floating-origin manager, and swaps the
     /// menu out for the flight.
     ///
-    /// This is the only script that knows about both halves, which keeps CirrusFS.Flight free
+    /// This is the only script that knows about both halves, which keeps SoraFlightLab.Flight free
     /// of any menu dependency and the menu free of any flight-model dependency.
     [DisallowMultipleComponent]
     public class FlightSessionController : MonoBehaviour

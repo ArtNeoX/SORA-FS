@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace CirrusFS.Flight
+namespace SoraFlightLab.Flight
 {
     public enum ControlRole { None, Elevator, Aileron, Rudder }
 

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace CirrusFS.Geo
+namespace SoraFlightLab.Geo
 {
     /// Ground where autogen must not stand (airport frames). `Touches` is asked once per
     /// patch, `Excludes` only for the candidates of patches it touches.

@@ -1,4 +1,4 @@
-namespace CirrusFS.Flight
+namespace SoraFlightLab.Flight
 {
     /// Hooke's-law spring modelling control-surface actuator travel delay.
     /// Critically damped at damping = 1, so it eases to target without overshoot.

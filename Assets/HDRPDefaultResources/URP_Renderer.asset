@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: db166aa58faec344393328201f4e0916, type: 3}
   m_Name: TimeOfDay
-  m_EditorClassIdentifier: CirrusFS.TimeOfDay::CirrusFS.TimeOfDay.AerialPerspectiveFeature
+  m_EditorClassIdentifier: SoraFlightLab.TimeOfDay::SoraFlightLab.TimeOfDay.AerialPerspectiveFeature
   m_Active: 1
   aerialPerspectiveShader: {fileID: 4800000, guid: 99ecae3ecd3520244912f3d4678ec726, type: 3}
   exposureMeterShader: {fileID: 4800000, guid: 779789d723600dc4e9661404a350802f, type: 3}

@@ -51,7 +51,7 @@ half _ImprovedTransmittanceBlend;
 float _PostExposure; // Exposure from the ColorAdjustments override
 half3 _SunColor;
 
-// Floating-origin compensation, driven by CirrusFS.Sim.VolumetricCloudsOrigin.
+// Floating-origin compensation, driven by SoraFlightLab.Sim.VolumetricCloudsOrigin.
 // xyz: metres to add back to a scene-space position to recover the position it had in the
 // world the clouds were first sampled in, i.e. minus the sum of every origin shift so far.
 // Must stay full float: it reaches into the millions of metres on a long flight.

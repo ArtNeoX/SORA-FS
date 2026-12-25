@@ -898,7 +898,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6a8c2c2cd19623e47af40216e873ff3f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Flight.AircraftController
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Flight.AircraftController
   config:
     airDensity: 1.225
     windWorld: {x: 0, y: 0, z: 0}
@@ -1108,7 +1108,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3e1e213534f5e7041a8a323f835f13d6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Flight.LandingGearSuspension
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Flight.LandingGearSuspension
   enableSuspension: 1
   rideCompression: 0.25
   mountHeight: 2
@@ -1199,7 +1199,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 789ea7b8f51e51b42b8292f8aecdf889, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Flight.A320AnimationDriver
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Flight.A320AnimationDriver
   animator: {fileID: 377072981}
   controller: {fileID: 195170249}
   suspension: {fileID: 195170250}
@@ -1249,7 +1249,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6b533c1bc3b5cf848bceef301bdffbf7, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Geo.GeoBody
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Geo.GeoBody
   applyGravity: 1
   doublePrecisionBeyond: 20000
 --- !u!1 &209378593
@@ -1630,7 +1630,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d03a4a8662e8afa469100d847578cfe2, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Geo.GlobeAutogen
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Geo.GlobeAutogen
   autogen: {fileID: 11400000, guid: 4f5c1458c5312054fbbdbaeaa9d11ecd, type: 2}
   terrain: {fileID: 809084411}
   viewCamera: {fileID: 0}
@@ -1648,7 +1648,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 98d78e41b8fc78d4090ffa452280cee1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Sim.FloatingOriginIgnore
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Sim.FloatingOriginIgnore
 --- !u!4 &245107295
 Transform:
   m_ObjectHideFlags: 0
@@ -1698,7 +1698,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3c4851e62bc0c5b4fa365c454d1ab50f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Flight.FlightHud
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Flight.FlightHud
   aircraft: {fileID: 0}
 --- !u!114 &247095122
 MonoBehaviour:
@@ -1711,7 +1711,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c49182c87c9798f45af431f25634dcf2, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Flight.AircraftCamera
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Flight.AircraftCamera
   target: {fileID: 0}
   focusOffset: {x: 0, y: 0.5, z: -4.4}
   distance: 60
@@ -1868,7 +1868,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 98d78e41b8fc78d4090ffa452280cee1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Sim.FloatingOriginIgnore
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Sim.FloatingOriginIgnore
 --- !u!114 &247095129
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1880,7 +1880,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 03d103018c3ab6c439e0ef3a5e4c4f3b, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Geo.GeoCameraRange
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Geo.GeoCameraRange
   maxTerrainHeight: 10000
   farMargin: 1.05
   minFar: 20000
@@ -3495,7 +3495,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7382a3353eb10e1468a8d077d5614ffb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Sim.FlightSessionController
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Sim.FlightSessionController
   menu: {fileID: 1888492750}
   spawner: {fileID: 472734110}
   floatingOrigin: {fileID: 472734109}
@@ -3519,7 +3519,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d3ef0e9ef3e905047b03c36fa41c0278, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Sim.FloatingOriginManager
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Sim.FloatingOriginManager
   trackedCamera: {fileID: 247095125}
   trackedAircraft: {fileID: 0}
   thresholdMetres: 1000
@@ -3540,7 +3540,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0b499dc3aa74551408822435e0777609, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Sim.FlightSpawner
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Sim.FlightSpawner
   aircraftParent: {fileID: 0}
   airborneAbove: 50
   airborneThrottle: 0.6
@@ -3558,7 +3558,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 98d78e41b8fc78d4090ffa452280cee1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Sim.FloatingOriginIgnore
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Sim.FloatingOriginIgnore
 --- !u!4 &472734112
 Transform:
   m_ObjectHideFlags: 0
@@ -3585,7 +3585,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 16dcc3d448265e9499f1acffa39f24b5, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Geo.GeoDebugWindow
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Geo.GeoDebugWindow
   target: {fileID: 0}
   viewCamera: {fileID: 247095124}
   worldMap: {fileID: 2800000, guid: 39c32840537d2804d85b7d2163bbb8db, type: 3}
@@ -3609,7 +3609,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ef68b8433b68c2646af6efaf1edfc783, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Sim.PerformanceWindow
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Sim.PerformanceWindow
   toggleKey: 96
   visible: 0
   tab: 0
@@ -3760,7 +3760,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0115fa69b91c5b542adab4b3ee0c52cb, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Geo.GeoSky
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Geo.GeoSky
   viewCamera: {fileID: 0}
   fadeStart: 15000
   fadeEnd: 150000
@@ -4361,7 +4361,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 98d78e41b8fc78d4090ffa452280cee1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Sim.FloatingOriginIgnore
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Sim.FloatingOriginIgnore
 --- !u!114 &628270504
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4373,7 +4373,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 817b855665b18184bb7d6b360a521dd8, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Geo.WaterSurfaceCollider
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Geo.WaterSurfaceCollider
   target: {fileID: 0}
   size: 1200
   cells: 48
@@ -4827,7 +4827,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 98d78e41b8fc78d4090ffa452280cee1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Sim.FloatingOriginIgnore
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Sim.FloatingOriginIgnore
 --- !u!114 &809084411
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4839,7 +4839,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 156468fe3615d7d42b85cd26109f45ee, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Geo.GlobeTerrain
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Geo.GlobeTerrain
   dataFolders:
   - TerrainData
   material: {fileID: 2100000, guid: 86bc81b990fe2e34685865fcf64621ed, type: 2}
@@ -4921,7 +4921,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f833bbde81aa0f042a8500c9df591e23, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Flight.Avionics.A320Pfd
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Flight.Avionics.A320Pfd
   screen: {fileID: 1626707317}
   screenMaterial: {fileID: 2100000, guid: 4148cca77507f6d4283940dba8639a68, type: 2}
   screenSize: {x: 0.2, y: 0.2}
@@ -5383,7 +5383,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2722093699481043075, guid: b30f77958377a6c4c9afaf461a954583, type: 3}
       propertyPath: m_Intensity
-      value: 1.750493
+      value: 1.7269273
       objectReference: {fileID: 0}
     - target: {fileID: 2722093699481043075, guid: b30f77958377a6c4c9afaf461a954583, type: 3}
       propertyPath: m_Shadows.m_Type
@@ -5507,7 +5507,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 98d78e41b8fc78d4090ffa452280cee1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Sim.FloatingOriginIgnore
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Sim.FloatingOriginIgnore
 --- !u!1 &969973637
 GameObject:
   m_ObjectHideFlags: 0
@@ -5537,7 +5537,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 98d78e41b8fc78d4090ffa452280cee1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Sim.FloatingOriginIgnore
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Sim.FloatingOriginIgnore
 --- !u!114 &969973639
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5549,7 +5549,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6fa4c6a9b409f9d479782caa5ecafcb2, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Geo.TerrainCollision
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Geo.TerrainCollision
   target: {fileID: 0}
   terrain: {fileID: 0}
   activeBelowHeightAboveGround: 1500
@@ -5797,7 +5797,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 98d78e41b8fc78d4090ffa452280cee1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Sim.FloatingOriginIgnore
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Sim.FloatingOriginIgnore
 --- !u!1 &1026990221
 GameObject:
   m_ObjectHideFlags: 0
@@ -6278,7 +6278,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 66912b52d4788844b8dcf3f9a950998c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Geo.GlobeAirports
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Geo.GlobeAirports
   dataFolder: AirportData
   terrain: {fileID: 809084411}
   frame:
@@ -7215,7 +7215,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 98d78e41b8fc78d4090ffa452280cee1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Sim.FloatingOriginIgnore
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Sim.FloatingOriginIgnore
 --- !u!1 &1381917301
 GameObject:
   m_ObjectHideFlags: 0
@@ -7261,7 +7261,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 307deab719cd56d4f8236e62c8257bb2, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Flight.EngineAudio
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Flight.EngineAudio
   aircraft: {fileID: 195170249}
   minPitch: 0.7
   maxPitch: 1
@@ -7421,7 +7421,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d2750e88f9a319940b913a1f80e41213, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Flight.A320EngineSound
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Flight.A320EngineSound
   aircraft: {fileID: 0}
   smoothSpeed: 6
   thrustPercent: 0
@@ -8584,7 +8584,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 98d78e41b8fc78d4090ffa452280cee1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Sim.FloatingOriginIgnore
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Sim.FloatingOriginIgnore
 --- !u!114 &1661212306
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8596,7 +8596,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 877a7dbbc9fbac945afcec55b34e941c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Geo.OceanSphere
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Geo.OceanSphere
   material: {fileID: 2100000, guid: d0b404d6408ad044189fb9b3cec5c376, type: 2}
   viewCamera: {fileID: 0}
   resolution: 32
@@ -9189,7 +9189,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: CIRRUS FS
+  m_text: SORA FLIGHT LAB
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -9712,7 +9712,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5d83a6c32635abf4da47cd04053544f0, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Sim.StartMenuController
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Sim.StartMenuController
   aircraftScroll: {fileID: 614626143}
   aircraftContent: {fileID: 209378594}
   aircraftItemPrefab: {fileID: 3021870806091798067, guid: e6e93b25be920bf49be166ea4a3cc401, type: 3}
@@ -9789,7 +9789,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 98d78e41b8fc78d4090ffa452280cee1, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Sim.FloatingOriginIgnore
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Sim.FloatingOriginIgnore
 --- !u!114 &1888492753
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10543,7 +10543,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 679ad5a5001b40f4c943225b43a1d725, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CirrusFS.TimeOfDay::CirrusFS.TimeOfDay.InteriorAmbientZone
+  m_EditorClassIdentifier: SoraFlightLab.TimeOfDay::SoraFlightLab.TimeOfDay.InteriorAmbientZone
   ambientScale: 0.35
   tint: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &2102264578

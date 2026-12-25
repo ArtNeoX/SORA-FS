@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace CirrusFS.Sim
+namespace SoraFlightLab.Sim
 {
     /// Put this on a scene root that must NOT move when the origin shifts: anything already
     /// expressed in aircraft-relative or screen space, such as the menu canvas, an

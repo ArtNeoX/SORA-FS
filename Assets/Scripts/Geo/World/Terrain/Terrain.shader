@@ -35,7 +35,7 @@
 // the _Sea* globals of OceanSphere). Water-class ground that climbs a steep coast above sea
 // level (where the land-cover's coastline and the coarser height grid disagree) shows the land
 // around it, or rock, instead of water running up the hill. Land is never changed.
-Shader "CirrusFS/Terrain"
+Shader "SoraFlightLab/Terrain"
 {
     Properties
     {

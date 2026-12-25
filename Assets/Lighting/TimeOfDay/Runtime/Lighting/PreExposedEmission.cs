@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace CirrusFS.TimeOfDay
+namespace SoraFlightLab.TimeOfDay
 {
     /// Keeps a renderer's emission in scene light units under pre-exposure: sets the material's
     /// emission colour to `emission` x ExposureController.PreExposure through a property block.

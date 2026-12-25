@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text;
 
-namespace CirrusFS.Geo
+namespace SoraFlightLab.Geo
 {
     public enum AirportType { Large, Medium, Small, Heliport, SeaplaneBase, Balloonport, Closed, Other }
 

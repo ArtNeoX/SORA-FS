@@ -1,4 +1,4 @@
-# CirrusFS.Geo: coordinate pipeline
+# SoraFlightLab.Geo: coordinate pipeline
 
 The world is a true WGS84 globe. This folder is the single source of truth for where things
 are. The aircraft, the camera, the ocean, and the terrain tiles still to come all go through
@@ -411,7 +411,7 @@ and there's nothing to z-fight.
 
 ## Tests
 
-`Assets/Tests/EditMode` (assembly `CirrusFS.Geo.Tests`, run from the Test Runner, EditMode):
+`Assets/Tests/EditMode` (assembly `SoraFlightLab.Geo.Tests`, run from the Test Runner, EditMode):
 
 - Airports (`AirportTests`):
   - the CSV reader;

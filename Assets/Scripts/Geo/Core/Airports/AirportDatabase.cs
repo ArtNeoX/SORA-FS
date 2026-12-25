@@ -4,7 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 
-namespace CirrusFS.Geo
+namespace SoraFlightLab.Geo
 {
     /// The airports written by SceneryDataGen/airport_exporter (AirportData/airports.csv and
     /// runways.csv; frequencies and navaids are read on first use).

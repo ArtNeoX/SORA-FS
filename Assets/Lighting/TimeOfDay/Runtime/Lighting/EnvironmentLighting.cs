@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
 
-namespace CirrusFS.TimeOfDay
+namespace SoraFlightLab.TimeOfDay
 {
     /// Ambient light and reflections from the time-of-day sky, without DynamicGI and without
     /// rendering the scene into a probe every frame.
@@ -60,7 +60,7 @@ namespace CirrusFS.TimeOfDay
 
         int sceneProbeRender = -1;
         float sceneProbeSunElevation;
-        CirrusFS.Geo.Double3 sceneProbeEcef;
+        SoraFlightLab.Geo.Double3 sceneProbeEcef;
         double sceneProbeTime = -1e9;
         bool sceneProbeSeeded;
         float sceneProbeExposure = 1f;
@@ -436,7 +436,7 @@ namespace CirrusFS.TimeOfDay
             ref readonly CelestialState s = ref sunMoon.State;
             double now = Time.realtimeSinceStartupAsDouble;
             bool sunMoved = Mathf.Abs((float)s.SunElevation - sceneProbeSunElevation) > q.sceneProbeUpdateDegrees;
-            bool travelled = CirrusFS.Geo.Double3.Distance(s.Observer.Ecef, sceneProbeEcef) > q.sceneProbeUpdateMeters;
+            bool travelled = SoraFlightLab.Geo.Double3.Distance(s.Observer.Ecef, sceneProbeEcef) > q.sceneProbeUpdateMeters;
             bool exposed = Mathf.Abs(Mathf.Log(ExposureController.PreExposure / sceneProbeExposure, 2f)) > 0.5f;
             if ((sunMoved || travelled || exposed || sceneProbeRender < 0) && now - sceneProbeTime > q.sceneProbeMinInterval)
             {

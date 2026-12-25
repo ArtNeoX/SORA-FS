@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace CirrusFS.Geo
+namespace SoraFlightLab.Geo
 {
     /// Tileable noise for runway pavement and rubber (`_RunwayDetail`, global). The terrain
     /// shader samples it in runway-local metres with explicit gradients, so the mip chain does

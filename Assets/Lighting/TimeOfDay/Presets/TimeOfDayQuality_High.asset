@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c0af367eab3aa441b9734b34e015da7, type: 3}
   m_Name: TimeOfDayQuality_High
-  m_EditorClassIdentifier: CirrusFS.TimeOfDay::CirrusFS.TimeOfDay.TimeOfDayQuality
+  m_EditorClassIdentifier: SoraFlightLab.TimeOfDay::SoraFlightLab.TimeOfDay.TimeOfDayQuality
   tier: 2
   shadowType: 2
   shadowDistance: 6000

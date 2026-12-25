@@ -13,7 +13,7 @@ The files are read at runtime, not baked. The menu reloads them every time it op
 edit JSON with the game running, press Escape, and see the change.
 
 There is no scenery any more: the world is a WGS84 globe covered by ocean. Terrain will arrive as
-streamed tiles placed through `CirrusFS.Geo`, not as hand-placed models.
+streamed tiles placed through `SoraFlightLab.Geo`, not as hand-placed models.
 
 ---
 

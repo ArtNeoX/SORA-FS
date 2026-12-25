@@ -1,9 +1,9 @@
 using System;
-using CirrusFS.Geo;
+using SoraFlightLab.Geo;
 using Unity.Profiling;
 using UnityEngine;
 
-namespace CirrusFS.TimeOfDay
+namespace SoraFlightLab.TimeOfDay
 {
     public enum CelestialLight { Sun, Moon }
 

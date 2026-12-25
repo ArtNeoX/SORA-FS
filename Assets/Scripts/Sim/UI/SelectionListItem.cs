@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-namespace CirrusFS.Sim
+namespace SoraFlightLab.Sim
 {
     /// One row or tile in a selection list. The same prefab script backs both panels: the
     /// aircraft tiles, which show an icon, and the airport rows, which do not.

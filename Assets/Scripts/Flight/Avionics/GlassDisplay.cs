@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace CirrusFS.Flight.Avionics
+namespace SoraFlightLab.Flight.Avionics
 {
     /// Base for a cockpit display unit. Sits on the empty that marks the display's centre in
     /// the cockpit model (+Z into the panel, so the glass faces -Z towards the pilot), renders
@@ -24,7 +24,7 @@ namespace CirrusFS.Flight.Avionics
         [Header("Screen")]
         [Tooltip("Quad the display is shown on. Created as a child called 'Screen' if empty.")]
         public MeshRenderer screen;
-        [Tooltip("Material using CirrusFS/GlassDisplayScreen. Shared; the texture is set per renderer.")]
+        [Tooltip("Material using SoraFlightLab/GlassDisplayScreen. Shared; the texture is set per renderer.")]
         public Material screenMaterial;
         [Tooltip("Visible display area, metres (A320 DU: about 0.16 x 0.16).")]
         public Vector2 screenSize = new Vector2(0.16f, 0.16f);
@@ -174,7 +174,7 @@ namespace CirrusFS.Flight.Avionics
 
         bool EnsureResources()
         {
-            if (!canvasShader) canvasShader = Shader.Find("Hidden/CirrusFS/GlassDisplayCanvas");
+            if (!canvasShader) canvasShader = Shader.Find("Hidden/SoraFlightLab/GlassDisplayCanvas");
             if (!canvasShader) return false;
             if (!font) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 

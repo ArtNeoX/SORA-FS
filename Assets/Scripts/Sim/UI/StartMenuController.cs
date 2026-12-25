@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using CirrusFS.Geo;
+using SoraFlightLab.Geo;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace CirrusFS.Sim
+namespace SoraFlightLab.Sim
 {
     /// The aircraft list, the airport search, the start-position fields and the Fly button.
     ///

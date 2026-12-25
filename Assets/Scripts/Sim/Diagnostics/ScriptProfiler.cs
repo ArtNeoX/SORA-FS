@@ -4,7 +4,7 @@ using UnityEditor.Profiling;
 using UnityEditorInternal;
 #endif
 
-namespace CirrusFS.Sim
+namespace SoraFlightLab.Sim
 {
     /// Per-script CPU cost, read from the Unity profiler's own frame data: every MonoBehaviour
     /// message (Update, LateUpdate, FixedUpdate, OnGUI, coroutines) and every script-category
@@ -291,7 +291,7 @@ namespace CirrusFS.Sim
             return info;
         }
 
-        /// "Assembly-CSharp.dll!CirrusFS.Geo::GlobeTerrain.LateUpdate() [Invoke]" (how Unity 6
+        /// "Assembly-CSharp.dll!SoraFlightLab.Geo::GlobeTerrain.LateUpdate() [Invoke]" (how Unity 6
         /// names script messages) to "GlobeTerrain.LateUpdate()".
         static string CleanName(string name)
         {

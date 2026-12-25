@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-namespace CirrusFS.Sim
+namespace SoraFlightLab.Sim
 {
     /// Scans the aircraft folder and builds the list the menu shows, X-Plane style: one
     /// subfolder per aircraft, each holding an aircraft.json and an icon.

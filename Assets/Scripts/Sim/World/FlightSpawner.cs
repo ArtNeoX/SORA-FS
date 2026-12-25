@@ -1,10 +1,10 @@
 using System;
-using CirrusFS.Flight;
-using CirrusFS.Geo;
+using SoraFlightLab.Flight;
+using SoraFlightLab.Geo;
 using UnityEngine;
 using UnityEngine.Events;
 
-namespace CirrusFS.Sim
+namespace SoraFlightLab.Sim
 {
     /// Puts a chosen aircraft at a chosen lat/lon/altitude/heading on the globe.
     ///

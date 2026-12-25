@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0ac6fc08550f09245a86a630cb71e299, type: 3}
   m_Name: TimeOfDayProfile_Earth
-  m_EditorClassIdentifier: CirrusFS.TimeOfDay::CirrusFS.TimeOfDay.TimeOfDayProfile
+  m_EditorClassIdentifier: SoraFlightLab.TimeOfDay::SoraFlightLab.TimeOfDay.TimeOfDayProfile
   atmosphere:
     bottomRadius: 6378137
     thickness: 100000

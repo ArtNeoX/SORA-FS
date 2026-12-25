@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using CirrusFS.Geo;
+using SoraFlightLab.Geo;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace CirrusFS.Sim
+namespace SoraFlightLab.Sim
 {
     /// Keeps the volumetric cloud layer still while the floating origin re-centres.
     ///

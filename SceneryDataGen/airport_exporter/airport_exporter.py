@@ -3,7 +3,7 @@
 Airport Exporter
 ================
 Downloads the OurAirports database (public domain, updated nightly) and writes a cleaned
-copy for CirrusFS: airports.csv, runways.csv, airport-frequencies.csv and navaids.csv,
+copy for SoraFlightLab: airports.csv, runways.csv, airport-frequencies.csv and navaids.csv,
 plus manifest.json. The Unity side (Assets/Scripts/Geo/Core/Airports) reads only these
 cleaned files.
 
@@ -52,7 +52,7 @@ SOURCE_FILES = ("airports.csv", "runways.csv", "airport-frequencies.csv", "navai
 
 FT = 0.3048
 
-# WGS84 (same constants as CirrusFS.Geo.GeoMath)
+# WGS84 (same constants as SoraFlightLab.Geo.GeoMath)
 WGS84_A = 6378137.0
 WGS84_E2 = (1 / 298.257223563) * (2 - 1 / 298.257223563)
 
@@ -153,7 +153,7 @@ def _ssl_context():
 def _fetch(url: str, path: str, log, cancel: threading.Event) -> str:
     """Downloads url to path; returns the server's Last-Modified header (or "")."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    req = urllib.request.Request(url, headers={"User-Agent": "CirrusFS-airport-exporter"})
+    req = urllib.request.Request(url, headers={"User-Agent": "SoraFlightLab-airport-exporter"})
     part = path + ".part"
     try:
         with urllib.request.urlopen(req, timeout=60, context=_ssl_context()) as r, \

@@ -11,7 +11,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c40cbc0dc3c206b4e83ce956889107ab, type: 3}
   m_Name: AutogenSet
-  m_EditorClassIdentifier: Assembly-CSharp::CirrusFS.Geo.AutogenSet
+  m_EditorClassIdentifier: Assembly-CSharp::SoraFlightLab.Geo.AutogenSet
   layers:
   - name: Broadleaf trees
     enabled: 1

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace CirrusFS.Flight.Avionics
+namespace SoraFlightLab.Flight.Avionics
 {
     public enum TextAlign { Left, Center, Right }
 

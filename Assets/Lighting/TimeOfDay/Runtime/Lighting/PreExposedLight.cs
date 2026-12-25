@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace CirrusFS.TimeOfDay
+namespace SoraFlightLab.TimeOfDay
 {
     /// Keeps a light's intensity in scene light units under pre-exposure: the Light component's
     /// intensity becomes `intensity` x ExposureController.PreExposure. Put it on every light the

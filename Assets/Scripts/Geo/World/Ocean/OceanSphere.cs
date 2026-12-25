@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace CirrusFS.Geo
+namespace SoraFlightLab.Geo
 {
     /// The WGS84 ellipsoid surface at h = 0, drawn as an infinite ocean.
     ///
@@ -32,7 +32,7 @@ namespace CirrusFS.Geo
     [DisallowMultipleComponent]
     public class OceanSphere : MonoBehaviour
     {
-        [Tooltip("Ocean material (CirrusFS/Ocean shader).")]
+        [Tooltip("Ocean material (SoraFlightLab/Ocean shader).")]
         public Material material;
 
         [Tooltip("Camera the LOD follows. Defaults to Camera.main.")]

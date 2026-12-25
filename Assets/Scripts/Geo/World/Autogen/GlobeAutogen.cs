@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
 
-namespace CirrusFS.Geo
+namespace SoraFlightLab.Geo
 {
     /// Places autogen objects (trees for now) on the terrain by land class and draws them
     /// with GPU instancing.
@@ -404,7 +404,7 @@ namespace CirrusFS.Geo
                 l.material = def.material;
                 if (l.material == null)
                 {
-                    l.material = new Material(Shader.Find("CirrusFS/AutogenFoliage")) { hideFlags = HideFlags.DontSave };
+                    l.material = new Material(Shader.Find("SoraFlightLab/AutogenFoliage")) { hideFlags = HideFlags.DontSave };
                     l.ownsMaterial = true;
                 }
                 l.settings = new AutogenPlacement.Settings

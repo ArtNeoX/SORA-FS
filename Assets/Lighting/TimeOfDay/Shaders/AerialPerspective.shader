@@ -2,7 +2,7 @@
 // the skybox and before transparents. Reads only the depth texture: the result is applied by
 // blending (Blend One SrcAlpha: dst * T + inscatter), so the colour buffer is never copied.
 // The sky itself is skipped; the sky shader already includes the whole path through the air.
-Shader "Hidden/CirrusFS/TimeOfDay/AerialPerspective"
+Shader "Hidden/SoraFlightLab/TimeOfDay/AerialPerspective"
 {
     SubShader
     {

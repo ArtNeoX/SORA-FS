@@ -1,6 +1,6 @@
 // Skybox for the time-of-day system. Everything it draws comes from TimeOfDaySky.hlsl and the
 // global state AtmosphereRenderer sets each frame; the material itself has no properties.
-Shader "CirrusFS/TimeOfDay/Sky"
+Shader "SoraFlightLab/TimeOfDay/Sky"
 {
     SubShader
     {

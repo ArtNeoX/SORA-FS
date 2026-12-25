@@ -1,8 +1,8 @@
 using System;
-using CirrusFS.Geo;
+using SoraFlightLab.Geo;
 using UnityEngine;
 
-namespace CirrusFS.TimeOfDay
+namespace SoraFlightLab.TimeOfDay
 {
     /// Simulation date and time. UTC is authoritative; local time is only for display and for
     /// scrubbing, using the nautical time zone of the viewer's longitude (round(lon / 15) h),

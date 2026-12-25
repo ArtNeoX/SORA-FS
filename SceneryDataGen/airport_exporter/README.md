@@ -1,4 +1,4 @@
-# Airport Exporter: OurAirports → CirrusFS
+# Airport Exporter: OurAirports → SoraFlightLab
 
 This tool downloads the [OurAirports](https://ourairports.com/data/) database and writes a
 cleaned copy that Unity reads at start. OurAirports is public domain and is updated every

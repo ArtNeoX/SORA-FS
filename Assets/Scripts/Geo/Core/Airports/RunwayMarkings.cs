@@ -1,6 +1,6 @@
 using System;
 
-namespace CirrusFS.Geo
+namespace SoraFlightLab.Geo
 {
     public enum RunwayMarkingClass { None = 0, Visual = 1, NonPrecision = 2, Precision = 3 }
 

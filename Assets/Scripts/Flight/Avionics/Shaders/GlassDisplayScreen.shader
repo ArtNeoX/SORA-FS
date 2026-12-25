@@ -1,7 +1,7 @@
 // Emissive display surface. Writes straight into HDRP's pre-exposed colour buffer, so 1.0 is
 // display white whatever the scene exposure (a sunlit cockpit does not black the screen out),
 // and values above 1 feed the camera's bloom.
-Shader "CirrusFS/GlassDisplayScreen"
+Shader "SoraFlightLab/GlassDisplayScreen"
 {
     Properties
     {

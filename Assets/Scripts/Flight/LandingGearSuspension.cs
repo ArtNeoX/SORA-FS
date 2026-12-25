@@ -1,8 +1,8 @@
 using System;
-using CirrusFS.Geo;
+using SoraFlightLab.Geo;
 using UnityEngine;
 
-namespace CirrusFS.Flight
+namespace SoraFlightLab.Flight
 {
     /// Raycast landing-gear suspension: spring + damper + tyre grip, one force per leg
     /// applied at the strut top so pitch and roll self-level naturally.

@@ -1,9 +1,9 @@
 using System;
-using CirrusFS.Geo;
+using SoraFlightLab.Geo;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace CirrusFS.Flight
+namespace SoraFlightLab.Flight
 {
     /// Blade-element flight controller. Runs the whole aero model in the aircraft's
     /// local frame (+Z fwd, +Y up, +X right), sums one net force and one net torque

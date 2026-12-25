@@ -2,7 +2,7 @@ using System;
 using NUnit.Framework;
 using UnityEngine;
 
-namespace CirrusFS.Geo.Tests
+namespace SoraFlightLab.Geo.Tests
 {
     /// Exercises GeoOrigin the way the game does: float Unity state carried frame to frame,
     /// re-centred on the camera every 1 km, checked against a double-precision truth.

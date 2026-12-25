@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace CirrusFS.Geo
+namespace SoraFlightLab.Geo
 {
     /// What autogen places on which land class. Assign the asset to GlobeAutogen.
     ///
@@ -9,7 +9,7 @@ namespace CirrusFS.Geo
     /// class list), at a density, out to a range, with random size, yaw and texture variant.
     /// Placement is deterministic (AutogenPlacement), so the same tree is always in the same
     /// spot. Edits apply live in play mode; the layer's patches are rebuilt.
-    [CreateAssetMenu(menuName = "CirrusFS/Autogen Set", fileName = "AutogenSet")]
+    [CreateAssetMenu(menuName = "SoraFlightLab/Autogen Set", fileName = "AutogenSet")]
     public class AutogenSet : ScriptableObject
     {
         [Serializable]
@@ -29,7 +29,7 @@ namespace CirrusFS.Geo
             [Tooltip("Texture variants (same size and format keeps them compressed). Each object picks one at random.")]
             public Texture2D[] variants = Array.Empty<Texture2D>();
 
-            [Tooltip("Material with the CirrusFS/AutogenFoliage shader (cutoff, lighting, texture detail by distance).")]
+            [Tooltip("Material with the SoraFlightLab/AutogenFoliage shader (cutoff, lighting, texture detail by distance).")]
             public Material material;
 
             [Header("Density")]

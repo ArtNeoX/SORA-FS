@@ -2,7 +2,7 @@
 // Same integrators as AtmosphereLuts.compute; each pass draws one full-screen triangle into
 // the LUT. The texel's uv comes from SV_Position, which addresses texels the same way
 // sampling does on every API, so no flip is needed.
-Shader "Hidden/CirrusFS/TimeOfDay/AtmosphereLuts"
+Shader "Hidden/SoraFlightLab/TimeOfDay/AtmosphereLuts"
 {
     SubShader
     {

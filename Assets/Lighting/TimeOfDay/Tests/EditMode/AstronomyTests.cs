@@ -1,9 +1,9 @@
 using System;
-using CirrusFS.Geo;
+using SoraFlightLab.Geo;
 using NUnit.Framework;
 using UnityEngine;
 
-namespace CirrusFS.TimeOfDay.Tests
+namespace SoraFlightLab.TimeOfDay.Tests
 {
     /// Reference values are the worked examples in Meeus, "Astronomical Algorithms" (2nd ed.),
     /// plus a few dates whose answer is known from the calendar (equinox, solstice).

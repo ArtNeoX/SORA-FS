@@ -1,12 +1,7 @@
 {
-    "name": "CirrusFS.TimeOfDay",
-    "rootNamespace": "CirrusFS.TimeOfDay",
-    "references": [
-        "CirrusFS.Geo",
-        "Unity.RenderPipelines.Core.Runtime",
-        "Unity.RenderPipelines.Universal.Runtime",
-        "Unity.InputSystem"
-    ],
+    "name": "SoraFlightLab.Geo",
+    "rootNamespace": "SoraFlightLab.Geo",
+    "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace CirrusFS.Geo
+namespace SoraFlightLab.Geo
 {
     /// The floating origin on the globe: where Unity (0,0,0) is, and which way Unity's axes
     /// point, as an ECEF point plus the local east/north/up frame there.

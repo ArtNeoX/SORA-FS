@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
-using CirrusFS.Geo;
+using SoraFlightLab.Geo;
 using Unity.Profiling;
 using Unity.Profiling.LowLevel;
 using Unity.Profiling.LowLevel.Unsafe;
@@ -10,7 +10,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Profiling;
 
-namespace CirrusFS.Sim
+namespace SoraFlightLab.Sim
 {
     /// Performance readout, toggled with F3. Four tabs:
     ///

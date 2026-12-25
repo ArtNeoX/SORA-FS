@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using NUnit.Framework;
 
-namespace CirrusFS.Geo.Tests
+namespace SoraFlightLab.Geo.Tests
 {
     /// Two exporter folders side by side under one parent, as a world base plus a detailed
     /// region: "A_Coarse" (4 samples/deg) has +37+127 and +37+128, "B_Fine" (8 samples/deg)

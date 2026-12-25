@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
 
-namespace CirrusFS.Geo
+namespace SoraFlightLab.Geo
 {
     /// Streams the 1° terrain tiles written by SceneryDataGen/terrain_exporter_v2 onto the
     /// WGS84 globe.
@@ -41,7 +41,7 @@ namespace CirrusFS.Geo
                  "folder holding the player executable in a build).")]
         public string[] dataFolders = { "TerrainData" };
 
-        [Tooltip("Terrain material (CirrusFS/Terrain shader).")]
+        [Tooltip("Terrain material (SoraFlightLab/Terrain shader).")]
         public Material material;
 
         [Tooltip("Camera the LOD follows. Defaults to Camera.main.")]

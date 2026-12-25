@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-namespace CirrusFS.TimeOfDay
+namespace SoraFlightLab.TimeOfDay
 {
     /// Applies a quality tier's shadow and grading settings to a runtime copy of the active URP
     /// asset, so the asset on disk (shared by every scene and quality level) is never edited.

@@ -3,7 +3,7 @@ using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace CirrusFS.Geo
+namespace SoraFlightLab.Geo
 {
     /// Geodetic readout and world mini-map, toggled with F1.
     ///

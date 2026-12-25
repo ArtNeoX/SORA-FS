@@ -1,8 +1,8 @@
-using CirrusFS.Geo;
+using SoraFlightLab.Geo;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace CirrusFS.Flight
+namespace SoraFlightLab.Flight
 {
     /// Two-position camera for the aircraft, toggled with V.
     ///
@@ -150,7 +150,7 @@ namespace CirrusFS.Flight
 
             bool cockpit = Mode == ViewMode.Cockpit && resolvedCockpitView != null;
             // Exposure meters a dark panel differently from the outside; tell it which view this is.
-            var exposure = CirrusFS.TimeOfDay.ExposureController.Active;
+            var exposure = SoraFlightLab.TimeOfDay.ExposureController.Active;
             if (exposure != null) exposure.inCockpit = cockpit;
             ReadZoom(cockpit);
             if (!cockpit) ReadDistanceKeys();

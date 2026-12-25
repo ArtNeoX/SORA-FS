@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace CirrusFS.Flight
+namespace SoraFlightLab.Flight
 {
     /// A pool of camera-facing world-space lines, the equivalent of Roblox Beams.
     /// Rendered by LineRenderer so they show in the Game view, not just the Scene view.

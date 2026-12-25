@@ -1,7 +1,7 @@
-# CirrusFS.Sim — menu, spawner, floating origin
+# SoraFlightLab.Sim — menu, spawner, floating origin
 
 Selection menu, spawning on the globe, and the floating-origin manager. Namespace
-`CirrusFS.Sim`, one assembly with `CirrusFS.Flight`. Coordinates come from `CirrusFS.Geo`; the
+`SoraFlightLab.Sim`, one assembly with `SoraFlightLab.Flight`. Coordinates come from `SoraFlightLab.Geo`; the
 pipeline every position goes through is described in [../Geo/README.md](../Geo/README.md).
 
 **Adding aircraft? See [AUTHORING.md](AUTHORING.md).**

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace CirrusFS.Geo
+namespace SoraFlightLab.Geo
 {
     /// A small collision patch of the h = 0 ellipsoid that follows a target, so the landing
     /// gear's raycasts (and anything else with a collider) can touch the sea.

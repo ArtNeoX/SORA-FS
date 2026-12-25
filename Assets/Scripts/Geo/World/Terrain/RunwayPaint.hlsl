@@ -1,5 +1,5 @@
-#ifndef CIRRUSFS_RUNWAY_PAINT_INCLUDED
-#define CIRRUSFS_RUNWAY_PAINT_INCLUDED
+#ifndef SORAFLIGHTLAB_RUNWAY_PAINT_INCLUDED
+#define SORAFLIGHTLAB_RUNWAY_PAINT_INCLUDED
 
 // Runway pavement and markings, drawn procedurally in runway-local metres by the terrain
 // shader. Needs _AirportRunways (5 float4 per runway, see AirportChunkPacker) declared before

@@ -1,11 +1,11 @@
 using System;
-using CirrusFS.Geo;
+using SoraFlightLab.Geo;
 using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 using UnityEngine.Rendering;
 
-namespace CirrusFS.TimeOfDay
+namespace SoraFlightLab.TimeOfDay
 {
     /// GPU side of the atmosphere: builds the LUTs and publishes the shader globals every sky,
     /// fog and lighting shader reads.

@@ -70,7 +70,7 @@ fiona.supported_drivers.setdefault("OSM", "r")
 FORMAT_VERSION = 2
 WGS84 = "EPSG:4326"
 
-# WGS84 ellipsoid, for metric slopes (same constants as CirrusFS.Geo.GeoMath)
+# WGS84 ellipsoid, for metric slopes (same constants as SoraFlightLab.Geo.GeoMath)
 WGS84_A = 6378137.0
 WGS84_E2 = (1 / 298.257223563) * (2 - 1 / 298.257223563)
 
@@ -411,7 +411,7 @@ def _cached_text(url: str, path: str, log, max_age_days: float = 30.0) -> str | 
         with open(path, encoding="utf-8") as f:
             return f.read()
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "CirrusFS-terrain-exporter"})
+        req = urllib.request.Request(url, headers={"User-Agent": "SoraFlightLab-terrain-exporter"})
         with urllib.request.urlopen(req, timeout=60, context=_ssl_context()) as r:
             text = r.read().decode("utf-8")
     except (urllib.error.URLError, OSError) as e:
@@ -530,7 +530,7 @@ def _ssl_context():
 def _fetch(url: str, path: str, log, cancel: threading.Event) -> bool:
     """Download url to path. False if the server has no such file (open-sea DEM tiles)."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    req = urllib.request.Request(url, headers={"User-Agent": "CirrusFS-terrain-exporter"})
+    req = urllib.request.Request(url, headers={"User-Agent": "SoraFlightLab-terrain-exporter"})
     part = path + ".part"
     try:
         with urllib.request.urlopen(req, timeout=60, context=_ssl_context()) as r, open(part, "wb") as f:

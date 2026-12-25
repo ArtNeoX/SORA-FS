@@ -1,8 +1,8 @@
 using System;
-using CirrusFS.Geo;
+using SoraFlightLab.Geo;
 using UnityEngine;
 
-namespace CirrusFS.TimeOfDay
+namespace SoraFlightLab.TimeOfDay
 {
     /// The viewer on the globe: where they are in ECEF, which way is up for them, and how ECEF
     /// directions map into the current Unity frame.

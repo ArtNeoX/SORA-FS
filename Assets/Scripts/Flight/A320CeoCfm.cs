@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace CirrusFS.Flight
+namespace SoraFlightLab.Flight
 {
     /// Airbus A320ceo with CFM56-5B4 engines, in the same SI / +Z-forward aircraft frame as
     /// FlightConfig. Geometry is read off Assets/Aircraft/A320CEO/objects/a320ceo.fbx, which

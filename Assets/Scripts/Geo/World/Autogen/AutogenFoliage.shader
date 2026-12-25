@@ -17,7 +17,7 @@
 // Lighting: foliage is lit as a volume, around the local up axis (wrap lighting), plus sun
 // shining through the leaves when it is behind them, darker toward the trunk. Haze comes
 // from the time-of-day fog pass, as on the terrain.
-Shader "CirrusFS/AutogenFoliage"
+Shader "SoraFlightLab/AutogenFoliage"
 {
     Properties
     {

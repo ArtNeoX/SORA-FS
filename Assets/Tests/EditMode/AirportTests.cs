@@ -4,7 +4,7 @@ using System.IO;
 using NUnit.Framework;
 using UnityEngine;
 
-namespace CirrusFS.Geo.Tests
+namespace SoraFlightLab.Geo.Tests
 {
     public class AirportTests
     {
@@ -130,7 +130,7 @@ namespace CirrusFS.Geo.Tests
 
         static string WriteTestData()
         {
-            string dir = Path.Combine(Path.GetTempPath(), "CirrusFS_AirportTests");
+            string dir = Path.Combine(Path.GetTempPath(), "SoraFlightLab_AirportTests");
             Directory.CreateDirectory(dir);
             File.WriteAllText(Path.Combine(dir, "airports.csv"),
                 "id,ident,type,name,lat,lon,elevation_m,country,country_name,region,municipality,scheduled,icao,iata,gps,local,keywords,runways,approx_runways\n" +

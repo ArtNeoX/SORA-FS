@@ -1,8 +1,9 @@
 {
-    "name": "CirrusFS.Geo.Tests",
-    "rootNamespace": "CirrusFS.Geo.Tests",
+    "name": "SoraFlightLab.TimeOfDay.Tests",
+    "rootNamespace": "SoraFlightLab.TimeOfDay.Tests",
     "references": [
-        "CirrusFS.Geo",
+        "SoraFlightLab.Geo",
+        "SoraFlightLab.TimeOfDay",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace CirrusFS.Flight
+namespace SoraFlightLab.Flight
 {
     /// One blade-element station in the aircraft frame (+Z fwd, +Y up, +X right).
     public struct Station

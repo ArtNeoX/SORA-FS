@@ -1,9 +1,9 @@
 using System;
 using UnityEngine;
 
-namespace CirrusFS.Geo
+namespace SoraFlightLab.Geo
 {
-    /// Double-precision 3-vector. Every world position in CirrusFS is one of these, in ECEF
+    /// Double-precision 3-vector. Every world position in SoraFlightLab is one of these, in ECEF
     /// metres; a float Vector3 only ever holds a position relative to the floating origin.
     [Serializable]
     public struct Double3 : IEquatable<Double3>

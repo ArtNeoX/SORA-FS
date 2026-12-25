@@ -1,11 +1,11 @@
 using System;
 using UnityEngine;
 
-namespace CirrusFS.TimeOfDay
+namespace SoraFlightLab.TimeOfDay
 {
     /// The look: what the atmosphere is made of and how bright the sun and moon are. Shared by
     /// all quality tiers, so Low and High show the same sky, just computed more or less finely.
-    [CreateAssetMenu(menuName = "CirrusFS/Time of Day/Profile", fileName = "TimeOfDayProfile")]
+    [CreateAssetMenu(menuName = "SoraFlightLab/Time of Day/Profile", fileName = "TimeOfDayProfile")]
     public class TimeOfDayProfile : ScriptableObject
     {
         public AtmosphereParameters atmosphere = AtmosphereParameters.Earth;

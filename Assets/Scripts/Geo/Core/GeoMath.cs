@@ -1,6 +1,6 @@
 using System;
 
-namespace CirrusFS.Geo
+namespace SoraFlightLab.Geo
 {
     /// WGS84 geodesy, all in double. The single definition of where things are on Earth:
     /// the aircraft, the camera, the ocean and the terrain tiles still to come all reach

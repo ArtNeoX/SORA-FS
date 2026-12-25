@@ -15,7 +15,7 @@
 // Shading: Schlick Fresnel between a deep-water body colour (looking down) and the sky
 // reflection (grazing), a tight sun glint plus a broad sheen, and haze toward the horizon
 // whose path length shrinks once the camera is above the atmosphere.
-Shader "CirrusFS/Ocean"
+Shader "SoraFlightLab/Ocean"
 {
     Properties
     {

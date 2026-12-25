@@ -1,7 +1,7 @@
-using CirrusFS.Geo;
+using SoraFlightLab.Geo;
 using UnityEngine;
 
-namespace CirrusFS.TimeOfDay.Testing
+namespace SoraFlightLab.TimeOfDay.Testing
 {
     /// Test-scene stand-in for the flight spawner: puts the floating origin on the globe at a
     /// chosen place so the time-of-day system runs exactly as it does in flight.

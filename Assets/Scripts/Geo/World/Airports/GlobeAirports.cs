@@ -3,7 +3,7 @@ using System.IO;
 using System.Threading.Tasks;
 using UnityEngine;
 
-namespace CirrusFS.Geo
+namespace SoraFlightLab.Geo
 {
     /// Airports on the globe: loads AirportData (SceneryDataGen/airport_exporter) on a worker
     /// thread at start, then

@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace CirrusFS.Sim
+namespace SoraFlightLab.Sim
 {
     /// Where a flight starts: a geodetic position, an altitude above the WGS84 ellipsoid and a
     /// true heading. With no scenery loaded everything below is ocean at h = 0.
