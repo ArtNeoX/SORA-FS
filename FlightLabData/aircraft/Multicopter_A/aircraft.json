@@ -1,0 +1,81 @@
+{
+    "formatVersion": 1,
+    "id": "Multicopter_A",
+    "name": "Multicopter A",
+    "notes": "",
+    "configuration": 0,
+    "fuselage": {
+        "stations": [
+            {
+                "z": -3.12,
+                "width": 0.18,
+                "height": 0.24,
+                "yOffset": 0.25
+            },
+            {
+                "z": -1.8199999999999999,
+                "width": 0.75,
+                "height": 0.8800000000000001,
+                "yOffset": 0.12
+            },
+            {
+                "z": -0.624,
+                "width": 1.5,
+                "height": 1.6,
+                "yOffset": 0.0
+            },
+            {
+                "z": 0.78,
+                "width": 1.5,
+                "height": 1.6,
+                "yOffset": 0.0
+            },
+            {
+                "z": 1.6640000000000002,
+                "width": 1.125,
+                "height": 1.1199999999999999,
+                "yOffset": -0.08
+            },
+            {
+                "z": 2.08,
+                "width": 0.15000000000000003,
+                "height": 0.192,
+                "yOffset": -0.15
+            }
+        ],
+        "formFactor": 1.35,
+        "extraDragArea": 0.55
+    },
+    "wings": [],
+    "masses": [
+        {
+            "name": "Rotor ring and booms",
+            "kg": 130.0,
+            "x": 0.0,
+            "y": 1.1,
+            "z": 0.0
+        },
+        {
+            "name": "Avionics and wiring",
+            "kg": 81.0,
+            "x": 0.0,
+            "y": -0.2,
+            "z": 0.6
+        },
+        {
+            "name": "Cabin and landing gear",
+            "kg": 99.00000000000002,
+            "x": 0.0,
+            "y": -0.6,
+            "z": 0.1
+        }
+    ],
+    "payloadKg": 220.0,
+    "payloadX": 0.0,
+    "payloadY": 0.0,
+    "payloadZ": 0.1,
+    "mtowOverrideKg": 0.0,
+    "gearHeight": 1.3,
+    "gearHalfTrack": 1.2,
+    "gearHalfBase": 1.8
+}

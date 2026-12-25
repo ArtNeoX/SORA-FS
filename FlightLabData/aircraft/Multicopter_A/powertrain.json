@@ -1,0 +1,51 @@
+{
+    "batteryMassKg": 420.0,
+    "specificEnergyWhKg": 260.0,
+    "usableFraction": 0.8,
+    "maxSpecificPowerWKg": 1600.0,
+    "batteryX": 0.0,
+    "batteryY": -0.55,
+    "batteryZ": 0.0,
+    "motors": [
+        {
+            "rotor": "R1",
+            "maxPowerKw": 65.0,
+            "efficiency": 0.93
+        },
+        {
+            "rotor": "R2",
+            "maxPowerKw": 65.0,
+            "efficiency": 0.93
+        },
+        {
+            "rotor": "R3",
+            "maxPowerKw": 65.0,
+            "efficiency": 0.93
+        },
+        {
+            "rotor": "R4",
+            "maxPowerKw": 65.0,
+            "efficiency": 0.93
+        },
+        {
+            "rotor": "R5",
+            "maxPowerKw": 65.0,
+            "efficiency": 0.93
+        },
+        {
+            "rotor": "R6",
+            "maxPowerKw": 65.0,
+            "efficiency": 0.93
+        },
+        {
+            "rotor": "R7",
+            "maxPowerKw": 65.0,
+            "efficiency": 0.93
+        },
+        {
+            "rotor": "R8",
+            "maxPowerKw": 65.0,
+            "efficiency": 0.93
+        }
+    ]
+}

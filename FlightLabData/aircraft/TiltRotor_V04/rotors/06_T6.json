@@ -1,0 +1,41 @@
+{
+    "name": "T6",
+    "x": 2.2735772955172939,
+    "y": 1.25,
+    "z": -2.9,
+    "spin": -1,
+    "blades": 5,
+    "radius": 1.3772900168998353,
+    "rootCutout": 0.18,
+    "airfoil": "ROTOR12",
+    "stations": [
+        {
+            "r": 0.15,
+            "chord": 0.18363866891997805,
+            "twistDeg": 20.0
+        },
+        {
+            "r": 0.45,
+            "chord": 0.19282060236597696,
+            "twistDeg": 10.0
+        },
+        {
+            "r": 0.75,
+            "chord": 0.15609286858198133,
+            "twistDeg": 0.0
+        },
+        {
+            "r": 1.0,
+            "chord": 0.11936513479798573,
+            "twistDeg": -6.0
+        }
+    ],
+    "collectiveDeg": 10.0,
+    "variablePitch": true,
+    "maxRpm": 1176.2228580197543,
+    "cruiseRpm": 675.2390481224515,
+    "tiltDeg": 0.0,
+    "tilting": true,
+    "tiltMaxDeg": 95.0,
+    "tiltRateDegPerSec": 15.0
+}

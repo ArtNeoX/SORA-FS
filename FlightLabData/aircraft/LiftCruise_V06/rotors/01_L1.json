@@ -1,0 +1,41 @@
+{
+    "name": "L1",
+    "x": -5.271117316144014,
+    "y": 1.15,
+    "z": 2.35,
+    "spin": 1,
+    "blades": 3,
+    "radius": 1.306212810028327,
+    "rootCutout": 0.18,
+    "airfoil": "ROTOR12",
+    "stations": [
+        {
+            "r": 0.15,
+            "chord": 0.20719237676311398,
+            "twistDeg": 9.0
+        },
+        {
+            "r": 0.45,
+            "chord": 0.21620074097020587,
+            "twistDeg": 4.5
+        },
+        {
+            "r": 0.75,
+            "chord": 0.18016728414183826,
+            "twistDeg": 0.0
+        },
+        {
+            "r": 1.0,
+            "chord": 0.14413382731347058,
+            "twistDeg": -3.0
+        }
+    ],
+    "collectiveDeg": 9.0,
+    "variablePitch": false,
+    "maxRpm": 1642.9175885615919,
+    "cruiseRpm": 999.0715065577248,
+    "tiltDeg": 0.0,
+    "tilting": false,
+    "tiltMaxDeg": 95.0,
+    "tiltRateDegPerSec": 15.0
+}

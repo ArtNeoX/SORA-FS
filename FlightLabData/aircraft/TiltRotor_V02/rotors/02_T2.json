@@ -1,0 +1,41 @@
+{
+    "name": "T2",
+    "x": -2.306205462899737,
+    "y": 1.0,
+    "z": 2.1,
+    "spin": -1,
+    "blades": 5,
+    "radius": 1.5665684600373818,
+    "rootCutout": 0.18,
+    "airfoil": "ROTOR12",
+    "stations": [
+        {
+            "r": 0.15,
+            "chord": 0.2088757946716509,
+            "twistDeg": 20.0
+        },
+        {
+            "r": 0.45,
+            "chord": 0.21931958440523345,
+            "twistDeg": 10.0
+        },
+        {
+            "r": 0.75,
+            "chord": 0.17754442547090325,
+            "twistDeg": 0.0
+        },
+        {
+            "r": 1.0,
+            "chord": 0.1357692665365731,
+            "twistDeg": -6.0
+        }
+    ],
+    "collectiveDeg": 10.0,
+    "variablePitch": true,
+    "maxRpm": 1034.1073762977096,
+    "cruiseRpm": 593.6542345412777,
+    "tiltDeg": 0.0,
+    "tilting": true,
+    "tiltMaxDeg": 95.0,
+    "tiltRateDegPerSec": 15.0
+}

@@ -1,0 +1,41 @@
+{
+    "name": "L8",
+    "x": 5.616778469955119,
+    "y": 1.15,
+    "z": -2.25,
+    "spin": -1,
+    "blades": 3,
+    "radius": 1.4025763530030738,
+    "rootCutout": 0.18,
+    "airfoil": "ROTOR12",
+    "stations": [
+        {
+            "r": 0.15,
+            "chord": 0.2224776284073841,
+            "twistDeg": 9.0
+        },
+        {
+            "r": 0.45,
+            "chord": 0.23215056877292254,
+            "twistDeg": 4.5
+        },
+        {
+            "r": 0.75,
+            "chord": 0.1934588073107688,
+            "twistDeg": 0.0
+        },
+        {
+            "r": 1.0,
+            "chord": 0.15476704584861504,
+            "twistDeg": -3.0
+        }
+    ],
+    "collectiveDeg": 9.0,
+    "variablePitch": false,
+    "maxRpm": 1530.0414807401912,
+    "cruiseRpm": 930.430630179846,
+    "tiltDeg": 0.0,
+    "tilting": false,
+    "tiltMaxDeg": 95.0,
+    "tiltRateDegPerSec": 15.0
+}

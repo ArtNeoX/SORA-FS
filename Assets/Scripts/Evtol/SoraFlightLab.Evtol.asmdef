@@ -1,0 +1,14 @@
+{
+    "name": "SoraFlightLab.Evtol",
+    "rootNamespace": "SoraFlightLab.Evtol",
+    "references": ["SoraFlightLab.Geo"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,35 @@
+{
+    "id": "ShinjukuRooftop",
+    "name": "Rooftop landing: Tower 5 roof",
+    "city": true,
+    "start": {
+        "x": 1909.1883092036767,
+        "y": -4.434392319838807,
+        "z": -3181.980515339465
+    },
+    "waypoints": [
+        {
+            "x": 1202.08152801713,
+            "y": 282.7273935317993,
+            "z": -1202.0815280171314
+        }
+    ],
+    "pad": {
+        "x": 0.0,
+        "y": 202.0,
+        "z": 0.0
+    },
+    "padRadius": 9.0,
+    "gateHeight": 47.680161228149568,
+    "cruiseAltitude": 282.7273935317993,
+    "cruiseSpeed": 0.0,
+    "wind": {
+        "speed": 0.0,
+        "fromDeg": 315.0,
+        "shearExponent": 0.27,
+        "turbulence": 0.15,
+        "buildings": true
+    },
+    "failures": [],
+    "timeLimit": 420.0
+}

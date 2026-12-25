@@ -1,0 +1,41 @@
+{
+    "name": "L4",
+    "x": 5.474226059504331,
+    "y": 1.15,
+    "z": 2.35,
+    "spin": 1,
+    "blades": 3,
+    "radius": 1.5266692656704315,
+    "rootCutout": 0.18,
+    "airfoil": "ROTOR12",
+    "stations": [
+        {
+            "r": 0.15,
+            "chord": 0.24216133179599948,
+            "twistDeg": 9.0
+        },
+        {
+            "r": 0.45,
+            "chord": 0.25269008535234729,
+            "twistDeg": 4.5
+        },
+        {
+            "r": 0.75,
+            "chord": 0.21057507112695607,
+            "twistDeg": 0.0
+        },
+        {
+            "r": 1.0,
+            "chord": 0.16846005690156486,
+            "twistDeg": -3.0
+        }
+    ],
+    "collectiveDeg": 9.0,
+    "variablePitch": false,
+    "maxRpm": 1405.6744628690692,
+    "cruiseRpm": 854.8020382311907,
+    "tiltDeg": 0.0,
+    "tilting": false,
+    "tiltMaxDeg": 95.0,
+    "tiltRateDegPerSec": 15.0
+}

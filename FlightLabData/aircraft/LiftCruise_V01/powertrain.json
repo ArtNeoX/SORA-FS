@@ -1,0 +1,56 @@
+{
+    "batteryMassKg": 833.1353483270553,
+    "specificEnergyWhKg": 260.0,
+    "usableFraction": 0.8,
+    "maxSpecificPowerWKg": 1600.0,
+    "batteryX": 0.0,
+    "batteryY": -0.5,
+    "batteryZ": 0.85,
+    "motors": [
+        {
+            "rotor": "L1",
+            "maxPowerKw": 111.66394402490181,
+            "efficiency": 0.93
+        },
+        {
+            "rotor": "L2",
+            "maxPowerKw": 111.66394402490181,
+            "efficiency": 0.93
+        },
+        {
+            "rotor": "L3",
+            "maxPowerKw": 111.66394402490181,
+            "efficiency": 0.93
+        },
+        {
+            "rotor": "L4",
+            "maxPowerKw": 111.66394402490181,
+            "efficiency": 0.93
+        },
+        {
+            "rotor": "L5",
+            "maxPowerKw": 111.66394402490181,
+            "efficiency": 0.93
+        },
+        {
+            "rotor": "L6",
+            "maxPowerKw": 111.66394402490181,
+            "efficiency": 0.93
+        },
+        {
+            "rotor": "L7",
+            "maxPowerKw": 111.66394402490181,
+            "efficiency": 0.93
+        },
+        {
+            "rotor": "L8",
+            "maxPowerKw": 111.66394402490181,
+            "efficiency": 0.93
+        },
+        {
+            "rotor": "Pusher",
+            "maxPowerKw": 310.7170616345094,
+            "efficiency": 0.93
+        }
+    ]
+}

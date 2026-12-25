@@ -1,0 +1,41 @@
+{
+    "name": "Pusher",
+    "x": 0.0,
+    "y": 0.2,
+    "z": -4.6,
+    "spin": 1,
+    "blades": 5,
+    "radius": 1.25,
+    "rootCutout": 0.18,
+    "airfoil": "ROTOR12",
+    "stations": [
+        {
+            "r": 0.15,
+            "chord": 0.17,
+            "twistDeg": 24.0
+        },
+        {
+            "r": 0.45,
+            "chord": 0.2,
+            "twistDeg": 12.0
+        },
+        {
+            "r": 0.75,
+            "chord": 0.155,
+            "twistDeg": 0.0
+        },
+        {
+            "r": 1.0,
+            "chord": 0.11,
+            "twistDeg": -7.0
+        }
+    ],
+    "collectiveDeg": 10.0,
+    "variablePitch": true,
+    "maxRpm": 1700.0,
+    "cruiseRpm": 1250.0,
+    "tiltDeg": 90.0,
+    "tilting": false,
+    "tiltMaxDeg": 95.0,
+    "tiltRateDegPerSec": 15.0
+}

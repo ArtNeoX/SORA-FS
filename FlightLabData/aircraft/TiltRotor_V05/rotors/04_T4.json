@@ -1,0 +1,41 @@
+{
+    "name": "T4",
+    "x": 5.695190915233172,
+    "y": 1.0,
+    "z": 1.1,
+    "spin": 1,
+    "blades": 5,
+    "radius": 1.3868488932147619,
+    "rootCutout": 0.18,
+    "airfoil": "ROTOR12",
+    "stations": [
+        {
+            "r": 0.15,
+            "chord": 0.18491318576196826,
+            "twistDeg": 20.0
+        },
+        {
+            "r": 0.45,
+            "chord": 0.19415884505006665,
+            "twistDeg": 10.0
+        },
+        {
+            "r": 0.75,
+            "chord": 0.15717620789767298,
+            "twistDeg": 0.0
+        },
+        {
+            "r": 1.0,
+            "chord": 0.12019357074527935,
+            "twistDeg": -6.0
+        }
+    ],
+    "collectiveDeg": 10.0,
+    "variablePitch": true,
+    "maxRpm": 1168.1157247382491,
+    "cruiseRpm": 670.5849530904763,
+    "tiltDeg": 0.0,
+    "tilting": true,
+    "tiltMaxDeg": 95.0,
+    "tiltRateDegPerSec": 15.0
+}

@@ -1,0 +1,166 @@
+{
+    "formatVersion": 1,
+    "id": "LiftCruise_V08",
+    "name": "LiftCruise V08",
+    "notes": "",
+    "configuration": 1,
+    "fuselage": {
+        "stations": [
+            {
+                "z": -4.32,
+                "width": 0.186,
+                "height": 0.24749999999999998,
+                "yOffset": 0.25
+            },
+            {
+                "z": -2.52,
+                "width": 0.775,
+                "height": 0.9075,
+                "yOffset": 0.12
+            },
+            {
+                "z": -0.864,
+                "width": 1.55,
+                "height": 1.65,
+                "yOffset": 0.0
+            },
+            {
+                "z": 1.08,
+                "width": 1.55,
+                "height": 1.65,
+                "yOffset": 0.0
+            },
+            {
+                "z": 2.3040000000000004,
+                "width": 1.1625,
+                "height": 1.1549999999999999,
+                "yOffset": -0.08
+            },
+            {
+                "z": 2.8800000000000005,
+                "width": 0.15500000000000004,
+                "height": 0.19799999999999999,
+                "yOffset": -0.15
+            }
+        ],
+        "formFactor": 1.35,
+        "extraDragArea": 0.3
+    },
+    "wings": [
+        {
+            "name": "Wing",
+            "x": 0.0,
+            "y": 0.85,
+            "z": 0.25,
+            "incidenceDeg": 2.5,
+            "mirrored": true,
+            "vertical": false,
+            "tilts": false,
+            "panels": [
+                {
+                    "span": 3.592050210726005,
+                    "rootChord": 1.4361865522391449,
+                    "tipChord": 1.3371392038088593,
+                    "sweepDeg": 0.0,
+                    "dihedralDeg": 1.0,
+                    "twistRootDeg": 0.0,
+                    "twistTipDeg": 0.0,
+                    "airfoil": "NACA4415",
+                    "control": "",
+                    "flapChord": 0.25
+                },
+                {
+                    "span": 2.8935960030848375,
+                    "rootChord": 1.3371392038088593,
+                    "tipChord": 0.9409498100877156,
+                    "sweepDeg": 2.0,
+                    "dihedralDeg": 3.0,
+                    "twistRootDeg": 0.0,
+                    "twistTipDeg": -2.5,
+                    "airfoil": "NACA4415",
+                    "control": "aileron",
+                    "flapChord": 0.25
+                }
+            ]
+        },
+        {
+            "name": "Tail",
+            "x": 0.0,
+            "y": 1.9,
+            "z": -5.2,
+            "incidenceDeg": -1.5,
+            "mirrored": true,
+            "vertical": false,
+            "tilts": false,
+            "panels": [
+                {
+                    "span": 2.1,
+                    "rootChord": 1.05,
+                    "tipChord": 0.7875000000000001,
+                    "sweepDeg": 5.0,
+                    "dihedralDeg": 0.0,
+                    "twistRootDeg": 0.0,
+                    "twistTipDeg": 0.0,
+                    "airfoil": "NACA0012",
+                    "control": "elevator",
+                    "flapChord": 0.35
+                }
+            ]
+        },
+        {
+            "name": "Fin",
+            "x": 0.0,
+            "y": 0.35,
+            "z": -5.0,
+            "incidenceDeg": 0.0,
+            "mirrored": false,
+            "vertical": true,
+            "tilts": false,
+            "panels": [
+                {
+                    "span": 1.7,
+                    "rootChord": 1.4,
+                    "tipChord": 0.9,
+                    "sweepDeg": 28.0,
+                    "dihedralDeg": 0.0,
+                    "twistRootDeg": 0.0,
+                    "twistTipDeg": 0.0,
+                    "airfoil": "NACA0012",
+                    "control": "rudder",
+                    "flapChord": 0.35
+                }
+            ]
+        }
+    ],
+    "masses": [
+        {
+            "name": "Rotor booms",
+            "kg": 110.0,
+            "x": 0.0,
+            "y": 0.9,
+            "z": 0.1
+        },
+        {
+            "name": "Avionics and wiring",
+            "kg": 117.0,
+            "x": 0.0,
+            "y": -0.2,
+            "z": 0.6
+        },
+        {
+            "name": "Cabin and landing gear",
+            "kg": 143.0,
+            "x": 0.0,
+            "y": -0.6,
+            "z": 0.1
+        }
+    ],
+    "payloadKg": 366.0,
+    "payloadX": 0.0,
+    "payloadY": 0.0,
+    "payloadZ": 0.55,
+    "mtowOverrideKg": 0.0,
+    "gearHeight": 1.3,
+    "gearHalfTrack": 1.2,
+    "gearHalfBase": 2.0
+}

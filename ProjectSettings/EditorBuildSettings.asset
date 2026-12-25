@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/FlightLab.unity
+    guid: 89a34213ac9de934f87cb49d9337860b
+  - enabled: 1
     path: Assets/Scenes/Flight.unity
     guid: b50f6ddb678a2764e8022143a6e08e96
   - enabled: 1
