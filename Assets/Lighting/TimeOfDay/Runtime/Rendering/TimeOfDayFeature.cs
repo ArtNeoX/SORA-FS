@@ -29,6 +29,9 @@ namespace SoraFlightLab.TimeOfDay
         AerialPerspectivePass aerialPass;
         ExposureMeterPass meterPass;
 
+        /// A camera that looks at something indoors, such as the flight lab's design room: no haze is added to it.
+        public static Camera Indoors { get; set; }
+
         /// Tells shaders with their own fallback haze (the ocean) that this feature is applying
         /// the real one, so they do not haze twice.
         static readonly int FogActiveId = Shader.PropertyToID("_TOD_FogActive");
@@ -41,7 +44,7 @@ namespace SoraFlightLab.TimeOfDay
 
         public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
         {
-            bool fog = AtmosphereRenderer.AerialPerspectiveReady && aerialPerspectiveShader != null;
+            bool fog = AtmosphereRenderer.AerialPerspectiveReady && aerialPerspectiveShader != null && !(Indoors != null && renderingData.cameraData.camera == Indoors);
             Shader.SetGlobalFloat(FogActiveId, fog ? 1f : 0f);
             if (fog)
             {

@@ -32,6 +32,60 @@ namespace SoraFlightLab.Evtol.Tests
             Assert.That(s.result.failureHappened); Assert.That(s.result.success, s.result.outcome); Assert.That(s.result.recoveryTime, Is.GreaterThanOrEqualTo(0));
         }
 
+        /// Rotors canted fore and aft, as on the SD-05, lose thrust nose-down in fast air. It used to pitch over.
+        [TestCase(0)] [TestCase(12)]
+        public void CantedMulticopterDoesNotPitchOver(double wind)
+        {
+            AircraftDesign d = DesignLibrary.Multicopter(); foreach (RotorDef r in d.rotors) r.tiltDeg = r.z > 0 ? 10 : -10;
+            Scenario sc = Scenario.FlatGround(); sc.wind.speed = wind; sc.wind.fromDeg = 0;
+            var s = new FlightSession(new AircraftModel(d, 6, 8), sc, new FlightEnvironment(sc.wind, null, null, 1), 0.65 * DesignAnalysis.Run(d, 0, false).maxSpeed, 1); s.RunToEnd();
+            Assert.That(s.result.success, s.result.outcome); Assert.That(s.result.maxTiltDeg, Is.LessThan(35));
+        }
+
+        [TestCase(Configuration.Multicopter)] [TestCase(Configuration.TiltRotor)]
+        public void TurnsWithoutSwingingItsNoseOut(Configuration c)
+        {
+            AircraftDesign d = DesignLibrary.Create(c); StudyRow r = StudyRow.From(d, DesignAnalysis.Run(d, 0, false)); double slip = 0;
+            var s = new FlightSession(new AircraftModel(d, 6, 8), Scenario.FlatGround(), new FlightEnvironment(new WindSettings { speed = 0 }, null, null, 1), r.stallSpeed > 0 ? 1.4 * r.stallSpeed : 0.65 * r.maxSpeed, 1);
+            while (!s.done) { s.Step(); if (s.sim.airspeed > 20) slip = Math.Max(slip, Math.Abs(Math.Asin(s.sim.airVelocity.x / s.sim.airspeed)) / Num.Deg); }
+            Assert.That(s.result.success, s.result.outcome); Assert.That(slip, Is.LessThan(15));
+        }
+
+        [Test] public void RulerScalesAndStraightensADrawing()
+        {
+            var s = new ReferenceSheet { x = 2, y = 1, width = 8, angleDeg = 5, ax = 1, ay = 1, bx = 1 + 4 * Math.Cos(0.1), by = 1 + 4 * Math.Sin(0.1) };
+            s.Calibrate(10); Assert.That(s.RulerLength, Is.EqualTo(10).Within(1e-9)); Assert.That(s.width, Is.EqualTo(20).Within(1e-9)); Assert.That(s.ax, Is.EqualTo(1)); Assert.That(s.x, Is.EqualTo(3.5).Within(1e-9));
+            s.Level(); Assert.That(s.by, Is.EqualTo(s.ay).Within(1e-9)); Assert.That(s.RulerLength, Is.EqualTo(10).Within(1e-9)); Assert.That(s.angleDeg, Is.EqualTo(5 - 0.1 / Num.Deg).Within(1e-6));
+            Assert.Throws<ArgumentException>(() => s.Calibrate(0)); s.bx = s.ax; s.by = s.ay; Assert.Throws<ArgumentException>(() => s.Calibrate(5));
+        }
+
+        [Test] public void DrawingsStayWithTheDesign()
+        {
+            string root = Path.Combine(Path.GetTempPath(), "SoraEvtolTest_" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                var store = new DesignStore(root); string from = Path.Combine(root, "plan.png"); File.WriteAllBytes(from, new byte[] { 1, 2, 3 }); Assert.That(store.LoadReference("A").side.file, Is.EqualTo(""));
+                var set = new ReferenceSet(); set.side.file = store.ImportReference("A", 1, from); set.side.width = 11.5; store.SaveReference("A", set); store.CopyReference("A", "B");
+                Assert.That(store.LoadReference("B").side.width, Is.EqualTo(11.5)); Assert.That(File.Exists(store.ReferenceFile("B", "side.png")));
+                File.WriteAllText(Path.Combine(root, "plan.pdf"), ""); Assert.Throws<ArgumentException>(() => store.ImportReference("A", 1, Path.Combine(root, "plan.pdf"))); Assert.Throws<ArgumentException>(() => store.ImportReference("A", 1, Path.Combine(root, "none.png")));
+            }
+            finally { if (Directory.Exists(root)) Directory.Delete(root, true); }
+        }
+
+        /// Against a brute-force search: the best thrusts, with one rotor held at its limit.
+        [Test] public void AllocationIsTheOptimum()
+        {
+            var rng = new Random(3);
+            for (int k = 0; k < 200; k++)
+            {
+                var b = new double[2, 3]; var v = new double[2]; var hi = new double[3]; for (int i = 0; i < 3; i++) { hi[i] = 0.5 + rng.NextDouble(); for (int r = 0; r < 2; r++) b[r, i] = 2 * rng.NextDouble() - 1; }
+                v[0] = 3 * rng.NextDouble() - 1.5; v[1] = 3 * rng.NextDouble() - 1.5; var u = new double[3]; var res = new double[2]; Linear.BoxLeastSquares(b, v, new[] { 1.0, 1.0 }, new double[3], hi, new double[3], 1e-9, u, res);
+                double Cost(double x, double y, double z) { double p = b[0, 0] * x + b[0, 1] * y + b[0, 2] * z - v[0], q = b[1, 0] * x + b[1, 1] * y + b[1, 2] * z - v[1]; return p * p + q * q; }
+                double best = double.MaxValue; for (int x = 0; x <= 20; x++) for (int y = 0; y <= 20; y++) for (int z = 0; z <= 20; z++) best = Math.Min(best, Cost(hi[0] * x / 20, hi[1] * y / 20, hi[2] * z / 20));
+                for (int i = 0; i < 3; i++) Assert.That(u[i], Is.InRange(0, hi[i])); Assert.That(Cost(u[0], u[1], u[2]), Is.LessThan(best + 1e-6));
+            }
+        }
+
         /// Sinking air above 30 m, as behind a tall building.
         sealed class Downdraft : IEnvironment
         {
@@ -118,7 +172,7 @@ namespace SoraFlightLab.Evtol.Tests
         [Test] public void AllocationStaysInLimitsAndMeetsReachableTargets()
         {
             var b = new double[,] { { 1, 1, 1, 1 }, { 1, 1, -1, -1 } }; var u = new double[4]; var res = new double[2];
-            Linear.BoxLeastSquares(b, new[] { 6.0, 1.0 }, new[] { 1.0, 1.0 }, new double[4], new[] { 0.5, 3, 3, 3 }, new double[4], 1e-9, u, 50, res);
+            Linear.BoxLeastSquares(b, new[] { 6.0, 1.0 }, new[] { 1.0, 1.0 }, new double[4], new[] { 0.5, 3, 3, 3 }, new double[4], 1e-9, u, res);
             Assert.That(u[0], Is.InRange(0, 0.5)); Assert.That(u[0] + u[1] + u[2] + u[3], Is.EqualTo(6).Within(1e-3)); Assert.That(u[0] + u[1] - u[2] - u[3], Is.EqualTo(1).Within(1e-3));
         }
 

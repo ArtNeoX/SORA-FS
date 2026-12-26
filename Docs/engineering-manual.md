@@ -70,6 +70,20 @@ without asking:
   does not copy position or motor power.
 - Drag to turn the view, scroll to zoom. **Hover** and **Cruise** choose which loads M shows.
 
+### Trace a drawing
+
+To copy a real aircraft, lay its drawings under yours:
+
+1. **Design > Reference**, choose Front, Side or Top, then **Browse...** for a PNG or JPG.
+2. Drag the ruler's two ends onto something you know the size of, such as the span.
+3. Type its **true length** and press **Scale drawing**. If the line should be level, press **Straighten**.
+4. Drag the drawing until it sits on the aircraft, then change the aircraft until the two match.
+
+Drag a corner to scale it by hand and the round handle to turn it. Without a drawing, the ruler
+measures your aircraft. The front, side and top views have no perspective, so a size reads the same
+anywhere in the view. Drawings are kept in the design's `reference` folder. Check that you have the right to
+share a drawing before you commit it.
+
 ## 3. Size it, in this order
 
 Each step depends on the ones before it, so going back is normal. Two or three passes are typical.
@@ -368,4 +382,4 @@ Until you run the city exporter, the Tokyo district is invented. Its wind result
 comparing designs, but say nothing about the real Ichigaya.
 
 The study tables and the worked example were flown on an earlier, shorter Tokyo route, with half as many
-blade and wing stations. The design numbers hold; run the study again before comparing flown results with new ones.
+blade and wing stations and an earlier autopilot. The design numbers hold; run the study again before comparing flown results with new ones.

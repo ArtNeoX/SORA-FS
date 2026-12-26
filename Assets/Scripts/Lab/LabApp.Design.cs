@@ -15,13 +15,13 @@ namespace SoraFlightLab.Lab
         Label[] cards; Label bigMass, bigRange, bigLd; VisualElement warningBox; CorridorChart liveCorridor; static readonly List<string> Controls = new List<string> { "none", "aileron", "elevator", "rudder" };
 
         static readonly string[] ConfigNames = { "Multicopter", "Lift+cruise", "Tilt-rotor", "Tilt-wing" };
-        static readonly string[] Sections = { "Aircraft", "Fuselage", "Wings", "Rotors", "Blades", "Thrust", "Power", "Mass" };
+        static readonly string[] Sections = { "Aircraft", "Fuselage", "Wings", "Rotors", "Blades", "Thrust", "Power", "Mass", "Reference" };
 
         void BuildDesignPage(VisualElement p)
         {
             editor = Ui.Window(p, "Aircraft", "maker"); VisualElement m = Viewport(p);
-            VisualElement bar = Ui.Box(m, "bar"); void Look(string t, float yaw, float pitch) => Ui.Button(bar, t, () => SetOrbit(yaw, pitch, orbit.z));
-            Look("Front", 0, 4); Look("Side", 90, 4); Look("Top", 180, 89); Ui.Button(bar, "3D", () => SetOrbit(35, 14, 17)); Ui.Box(bar, "bar-line");
+            VisualElement bar = Ui.Box(m, "bar"); for (int i = 0; i < 4; i++) { int k = i; viewButtons[i] = Ui.Button(bar, ViewNames[i], () => SetView(k)); } viewButtons[3].AddToClassList("on");
+            Ui.Box(bar, "bar-line"); BuildSheet(m);
             loadButtons = new[] { Ui.Button(bar, "Hover", () => SetLoads(false)), Ui.Button(bar, "Cruise", () => SetLoads(true)) }; tiltSlider = new Slider("Tilt", 0, 90); tiltSlider.RegisterValueChangedCallback(e => designTilt = e.newValue); bar.Add(tiltSlider);
             ForceLegend(m, 0); loadButtons[0].AddToClassList("on");
 
@@ -54,11 +54,11 @@ namespace SoraFlightLab.Lab
         {
             string id = DesignStore.MakeId(Current.name);
             if (id != Current.id && Store.DesignIds().Contains(id)) throw new ArgumentException("A design called " + id + " already exists. Choose another name.");
-            Current.id = id; committed.id = id; Store.Save(Current); if (Analysis != null && !Busy) Store.SaveAnalysis(id, Analysis);
+            Store.CopyReference(Current.id, id); Current.id = id; committed.id = id; Store.Save(Current); if (Analysis != null && !Busy) Store.SaveAnalysis(id, Analysis);
             RebuildDesigner(); Say("Saved to aircraft/" + id);
         }
 
-        public void OpenSection(int s, int p = 0) { section = s; part = p; editorAt = Vector2.zero; RebuildDesigner(); }
+        public void OpenSection(int s, int p = 0) { if (s == ReferenceTab) { if (section != s) p = flat < 3 ? flat : 1; if (flat != p) SetView(p, false); } section = s; part = p; editorAt = Vector2.zero; RebuildDesigner(); }
 
         void N(VisualElement g, string label, string unit, double v, Action<double> set, int whole, int decimals, double min = double.NegativeInfinity, double max = double.PositiveInfinity) => Ui.Number(g, label, unit, v, x => Edit(() => set(x)), whole, decimals, min, max);
         /// A roller without a label, for tables.
@@ -84,6 +84,7 @@ namespace SoraFlightLab.Lab
                 case 2: WingSection(sub, g, d); break;
                 case 6: PowerSection(g, d); break;
                 case 7: MassSection(g, d); break;
+                case ReferenceTab: ReferenceSection(sub, g); break;
                 default: RotorSection(sub, g, d); break;
             }
             Vector2 at = editorAt; s.schedule.Execute(() => s.scrollOffset = at);

@@ -17,12 +17,12 @@ namespace SoraFlightLab.Lab
         public const float MetresPerWingDrag = 0.005f; // 1 m per 200 N/m; at the lift scale it would not show
         public const float MetresPerDrag = 0.004f;    // 1 m per 250 N, fuselage
 
-        readonly GameObject go; readonly Mesh mesh; readonly List<Vector3> v = new List<Vector3>(); readonly List<Color> c = new List<Color>(); readonly List<int> t = new List<int>(); Vector3 eye;
+        readonly GameObject go; readonly Mesh mesh; readonly List<Vector3> v = new List<Vector3>(); readonly List<Color> c = new List<Color>(); readonly List<int> t = new List<int>(); Vector3 eye; float pixel;
 
         public ForceView(Transform aircraft, Material material)
         {
             // No DontSave here: at the scene root it would outlive Play, and the next session would draw over the old arrows.
-            go = new GameObject("Forces"); go.transform.SetParent(aircraft.parent, false);
+            go = new GameObject("Forces") { layer = AircraftView.Layer }; go.transform.SetParent(aircraft.parent, false);
             mesh = new Mesh { name = "Forces", indexFormat = IndexFormat.UInt32 }; mesh.MarkDynamic();
             go.AddComponent<MeshFilter>().sharedMesh = mesh; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = material; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; go.SetActive(false);
         }
@@ -31,7 +31,7 @@ namespace SoraFlightLab.Lab
 
         public void Show(LoadState s, AircraftModel m, AircraftView view, Camera cam)
         {
-            Transform a = view.transform; go.transform.SetPositionAndRotation(a.position, a.rotation); eye = a.InverseTransformPoint(cam.transform.position); v.Clear(); c.Clear(); t.Clear();
+            Transform a = view.transform; go.transform.SetPositionAndRotation(a.position, a.rotation); eye = a.InverseTransformPoint(cam.transform.position - (cam.orthographic ? 1000 * cam.transform.forward : Vector3.zero)); pixel = cam.orthographic ? 3 * cam.orthographicSize / Screen.height : 0; v.Clear(); c.Clear(); t.Clear();
 
             Vector3 lastL = default, lastD = default; int surface = -1, side = 0;
             for (int i = 0; i < s.lift.Length; i++)
@@ -67,9 +67,9 @@ namespace SoraFlightLab.Lab
 
         void Beam(Vector3 a, Vector3 b, float width, Color k)
         {
-            Vector3 d = b - a; if (d.sqrMagnitude < 1e-5f) return; float far = (a - eye).magnitude;
+            Vector3 d = b - a; if (d.sqrMagnitude < 1e-5f) return; float thin = pixel > 0 ? pixel : (a - eye).magnitude * 0.0016f;
             // Never thinner than about a pixel and a half.
-            Vector3 s = Vector3.Cross(d, a - eye).normalized * (0.5f * Mathf.Max(width, far * 0.0016f)); int i = v.Count;
+            Vector3 s = Vector3.Cross(d, a - eye).normalized * (0.5f * Mathf.Max(width, thin)); int i = v.Count;
             v.Add(a - s); v.Add(b - s); v.Add(b + s); v.Add(a + s); for (int q = 0; q < 4; q++) c.Add(k); t.Add(i); t.Add(i + 1); t.Add(i + 2); t.Add(i); t.Add(i + 2); t.Add(i + 3);
         }
 

@@ -64,6 +64,23 @@ ground and read at the height above the terrain.
 Central Tokyo needs bare-ground heights. A surface model such as GLO-30 or GLO-90 has the towers in it.
 See Tokyo in `SceneryDataGen/terrain_exporter_v2/README.md`.
 
+## Design room, drawings and city density
+
+The Design page has its own camera, which sees only the aircraft (layer 30) on plain grey. Front, side and top are
+orthographic and square to the body axes. A drawing for each view is kept with its ruler in
+`aircraft/<id>/reference` (`ReferenceSheet`: metres in the plane of the view, from the design origin). Saving
+under a new name copies it. The **Browse...** button works in the editor only; the path field works anywhere.
+
+**Settings** holds the city density and building shadows. They change only what is drawn: collisions and
+wind use every building. Measured from the Toyosu pad on an RTX 3050 at 1828 x 641:
+
+| Density | Shadows on | Shadows off |
+|---|---|---|
+| Full: every building within 3 km | 58 fps | 111 fps |
+| Medium (default) | 107 fps | 109 fps |
+| Low | 110 fps | 109 fps |
+| Skyline only | 110 fps | 107 fps |
+
 ## Moving parts and sound
 
 Ailerons, elevator and rudder turn on their hinges by the deflection the simulation flies with. `RotorSound` plays
@@ -95,6 +112,11 @@ and for hover and cruise on the Design page. Files saved on disk hold the motion
   the span (Glauert's formula). Strip theory without that has no induced drag, and at aspect ratio 5
   it lifts 40 % too much. A surface behind another meets its downwash. Left out: upwash ahead of a wing, the
   sidewash on the fin and end plates. The propeller wash acts only on tilting wings.
+- **Autopilot:** it flies a curve through each corner with the nose along the track, and flies its cruise speed through
+  the air, not over the ground. Slip stays under 15 degrees in the calm template circuits; strong wind around buildings gives more.
+- **Thrust sharing:** `Linear.BoxLeastSquares` finds the exact best split within the rotor limits. The controller also allows for the
+  drag and pitching moment of rotors in fast air, and a wingless aircraft leans less when its rotors run out of
+  thrust. Without these an aircraft with canted rotors pitched over in transition.
 - **Handover to the wing:** the lift rotors stop above 1.33 times stall speed and return below 1.20
   (1.25 and 1.12 for a tilt-wing).
 - **Wind:** a Röckle-type wake model made mass consistent on a 10 m grid, solved once per wind
@@ -104,7 +126,7 @@ and for hover and cruise on the Design page. Files saved on disk hold the motion
   loss is modelled as a switch of source with an error, not as a full estimator. After an airspeed failure
   the controller uses ground speed, so in wind it misjudges its airspeed: at 4 m/s the lift+cruise template
   landed hard in both flights tried.
-- **Tilt-wing after a failure:** the template landed in all 15 wind flights but passed none of the 6 with a
+- **Tilt-wing after a failure:** in the last study, flown with an earlier autopilot, the template landed in all 15 wind flights but passed none of the 6 with a
   motor or power failure. It touched down at 4.0 to 7.7 m/s against a limit of 3 m/s.
 
 `Cruise L/D` is weight times speed over shaft power, so it includes propeller losses. The airframe

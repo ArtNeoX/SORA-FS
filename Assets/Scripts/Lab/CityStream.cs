@@ -6,17 +6,30 @@ using UnityEngine;
 
 namespace SoraFlightLab.Lab
 {
+    /// How much of the city is drawn. The flight model, collisions and wind always use all of it.
+    public sealed class CityDetail
+    {
+        public string name; public float near, skyline; /* metres */ public double lowRise; /* share of the buildings under 15 m */ public bool roads = true;
+        public static readonly CityDetail[] Levels =
+        {
+            new CityDetail { name = "Skyline only", near = 0, skyline = 6000, lowRise = 0, roads = false },
+            new CityDetail { name = "Low", near = 900, skyline = 6000, lowRise = 0.4 },
+            new CityDetail { name = "Medium", near = 1700, skyline = 12000, lowRise = 0.7 },
+            new CityDetail { name = "Full", near = 3000, skyline = 1e6f, lowRise = 1 },
+        };
+    }
+
     /// Draws a tiled city around the camera: every building and road nearby, and beyond that the taller buildings as
     /// plain boxes. Files are read and meshes prepared on worker threads; a frame uploads one tile at most.
     public sealed class CityStream
     {
-        const float Near = 3000, Keep = 3400; const int Workers = 3, SkylinePerFrame = 40;
+        const float Margin = 400; const int Workers = 3, SkylinePerFrame = 40;
 
-        sealed class Tile { public CityTileInfo info; public TileFrame frame; public Task<Parts> task; public GameObject near, far; public bool failed; public float distance; }
+        sealed class Tile { public CityTileInfo info; public TileFrame frame; public Task<Parts> task; public int version; public GameObject near, far; public bool failed; public float distance; }
         sealed class Parts { public CityView.Batch houses = new CityView.Batch(), roads = new CityView.Batch(); public CityTile data; public GroundGrid ground; }
 
         readonly CityView view; readonly Transform root; readonly LabWorld world; readonly CityTiles tiles; readonly GroundGrid site; readonly CityModel model; readonly List<Tile> all = new List<Tile>();
-        Task<List<CityView.Batch>> skyline; int skylineAt;
+        Task<List<CityView.Batch>> skyline; int skylineAt, version; CityDetail detail = CityDetail.Levels[2];
 
         public int Shown { get; private set; }
         public int Loading { get; private set; }
@@ -39,11 +52,14 @@ namespace SoraFlightLab.Lab
             });
         }
 
+        /// Takes effect tile by tile, nearest first.
+        public void Set(CityDetail d) { if (d == detail) return; detail = d; version++; }
+
         /// Call once per frame with the camera's place.
         public void Follow(Vector3 eye)
         {
             if (skyline != null && skyline.IsCompleted) AddSkyline();
-            Tile next = null; bool uploaded = false; Shown = Loading = 0; int busy = 0;
+            Tile next = null; bool uploaded = false; Shown = Loading = 0; int busy = 0; float near = detail.near;
             foreach (Tile t in all)
             {
                 double dx = Math.Max(Math.Abs(eye.x - t.frame.x) - 565, 0), dz = Math.Max(Math.Abs(eye.z - t.frame.z) - 555, 0); t.distance = (float)Math.Sqrt(dx * dx + dz * dz);
@@ -53,23 +69,27 @@ namespace SoraFlightLab.Lab
                     if (uploaded) { Loading++; continue; }
                     Task<Parts> done = t.task; t.task = null;
                     if (done.IsFaulted) { t.failed = true; Debug.LogError("City tile not drawn: " + done.Exception.GetBaseException().Message); }
-                    else if (t.distance < Keep) { Add(t, done.Result); uploaded = true; }
+                    else if (t.version == version && t.distance < near + Margin) { Drop(t); Add(t, done.Result); uploaded = true; }
                 }
-                if (t.near != null) { if (t.distance > Keep) Drop(t); else Shown++; }
-                else if (!t.failed && t.distance < Near) { Loading++; if (next == null || t.distance < next.distance) next = t; }
+                if (t.near != null) { if (t.distance > near + Margin || near == 0) Drop(t); else Shown++; }
+                // A tile drawn at another density stays until its replacement is ready.
+                if ((t.near == null || t.version != version) && !t.failed && t.distance < near) { Loading++; if (next == null || t.distance < next.distance) next = t; }
+                if (t.far != null) { bool on = t.near == null && t.distance < detail.skyline; if (t.far.activeSelf != on) t.far.SetActive(on); }
             }
             if (next != null && busy < Workers) Start(next);
         }
 
         void Start(Tile t)
         {
-            TileFrame f = t.frame; double reach = site.Half - 900;
+            t.version = version; CityDetail c = detail; TileFrame f = t.frame; double reach = site.Half - 900;
             // Beyond the ground the flight model knows, the terrain is sampled for the tile alone.
             GroundGrid g = Math.Abs(f.x) < reach && Math.Abs(f.z) < reach ? site : new GroundGrid(800, 50, world.Local, f.x, f.z);
             CityTileInfo i = t.info; CityModel m = g == site ? model : null; CityTiles from = tiles;
             t.task = Task.Run(() =>
             {
-                var p = new Parts { data = from.Read(i), ground = g }; foreach (Building b in p.data.Buildings(f, g)) CityView.Extrude(p.houses, b); foreach (Road r in p.data.Roads(f)) CityView.Ribbon(p.roads, r, g);
+                var p = new Parts { data = from.Read(i), ground = g }; uint k = 0;
+                foreach (Building b in p.data.Buildings(f, g)) if (b.Top - b.bottom >= 15 || unchecked(k++ * 2654435769u) < c.lowRise * uint.MaxValue || c.lowRise >= 1) CityView.Extrude(p.houses, b);
+                if (c.roads) foreach (Road r in p.data.Roads(f)) CityView.Ribbon(p.roads, r, g);
                 m?.Warm(f.x, f.z, 0); return p;
             });
         }
@@ -84,7 +104,6 @@ namespace SoraFlightLab.Lab
                 if (y > 1) y = model != null && p.ground == site ? model.RoofAt(q.x, q.z, y) : p.ground.At(q.x, q.z) + y; else p.ground.WithPad(q.x, q.z, out y);
                 view.Pad(t.near.transform, new Vector3((float)q.x, (float)y, (float)q.z), p.data.padRadius[i]);
             }
-            if (t.far != null) t.far.SetActive(false);
         }
 
         static void Free(GameObject g)
@@ -92,7 +111,7 @@ namespace SoraFlightLab.Lab
             if (g == null) return; foreach (MeshFilter f in g.GetComponentsInChildren<MeshFilter>(true)) UnityEngine.Object.Destroy(f.sharedMesh); g.SetActive(false); UnityEngine.Object.Destroy(g);
         }
 
-        static void Drop(Tile t) { Free(t.near); t.near = null; if (t.far != null) t.far.SetActive(true); }
+        static void Drop(Tile t) { Free(t.near); t.near = null; }
 
         void AddSkyline()
         {
@@ -101,7 +120,7 @@ namespace SoraFlightLab.Lab
             for (int k = 0; k < SkylinePerFrame && skylineAt < l.Count; skylineAt++)
             {
                 if (l[skylineAt].v.Count == 0) continue; Tile t = all[skylineAt]; k++;
-                t.far = view.Draw(root, l[skylineAt]); t.far.name = "Skyline " + t.info.row + " " + t.info.col; t.far.SetActive(t.near == null);
+                t.far = view.Draw(root, l[skylineAt]); t.far.name = "Skyline " + t.info.row + " " + t.info.col; t.far.SetActive(false);
             }
             if (skylineAt == l.Count) skyline = null;
         }

@@ -18,7 +18,7 @@ namespace SoraFlightLab.Lab
     [RequireComponent(typeof(UIDocument))]
     public sealed partial class LabApp : MonoBehaviour
     {
-        public StyleSheet style; public Camera view; public AircraftView aircraft; public CityView cityView; public LabWorld world; public Material forceMaterial; public AudioClip rotorClip;
+        public StyleSheet style; public Camera view; public AircraftView aircraft; public CityView cityView; public LabWorld world; public Material forceMaterial, sheetMaterial; public AudioClip rotorClip;
         [Tooltip("Empty: FlightLabData beside the project in the editor, the user's data folder in a build.")] public string dataFolder = "";
 
         public LabPage Page { get; private set; }
@@ -64,7 +64,7 @@ namespace SoraFlightLab.Lab
             if (Store.DesignIds().Count == 0) foreach (Configuration c in Enum.GetValues(typeof(Configuration))) Store.Save(DesignLibrary.Create(c));
 
             root = GetComponent<UIDocument>().rootVisualElement; root.Clear(); if (style != null) root.styleSheets.Add(style); root.AddToClassList("root");
-            VisualElement body = Ui.Box(root, "body"); for (int i = 0; i < 5; i++) pages[i] = Ui.Box(body, "page"); BuildHeader();
+            VisualElement body = Ui.Box(root, "body"); for (int i = 0; i < 5; i++) pages[i] = Ui.Box(body, "page"); BuildHeader(); BuildStudio();
             var hint = Ui.Text(root, "", "hint"); hint.pickingMode = PickingMode.Ignore; Ui.Show(hint, false);
             // UI Toolkit shows tooltips only in the editor.
             root.RegisterCallback<PointerOverEvent>(e => { VisualElement q = e.target as VisualElement; string t = q?.tooltip ?? ""; Ui.Show(hint, t != ""); if (t == "") return; hint.text = t; Rect b = q.worldBound; hint.style.left = Mathf.Min(b.x, root.layout.width - 260); hint.style.top = b.yMax + 6; hint.BringToFront(); });
@@ -81,6 +81,7 @@ namespace SoraFlightLab.Lab
             for (int i = 0; i < 5; i++) { var p = (LabPage)i; tabs[i] = new Button(() => Go(p)); tabs[i].AddToClassList("link"); Ui.Text(tabs[i], (i + 1).ToString(), "link-n"); Ui.Text(tabs[i], TabNames[i].ToUpperInvariant(), "link-t"); nav.Add(tabs[i]); }
             Ui.Box(top, "grow").pickingMode = PickingMode.Ignore; status = Ui.Text(top, "", "pill status");
             forceButton = new Button(() => ShowForces(!forcesOn)) { text = "FORCES  M" }; forceButton.AddToClassList("pill"); forceButton.AddToClassList("outline"); top.Add(forceButton);
+            settingsButton = new Button(ToggleSettings) { text = "SETTINGS" }; settingsButton.AddToClassList("pill"); settingsButton.AddToClassList("outline"); top.Add(settingsButton); BuildSettings();
             clock = Ui.Box(top, "pill clock"); hour = Ui.Text(clock, "", "clock-t"); hours = new Slider(0, 24); clock.Add(hours);
             hours.RegisterValueChangedCallback(e => { TimeOfDayClock c = TimeOfDaySystem.Active?.Clock; if (c != null) c.SetLocalHours(Mathf.Min(e.newValue, 23.99f)); });
         }
@@ -106,7 +107,8 @@ namespace SoraFlightLab.Lab
         public void Go(LabPage p)
         {
             Page = p; for (int i = 0; i < 5; i++) { Ui.Show(pages[i], i == (int)p); tabs[i].EnableInClassList("on", i == (int)p); }
-            middle = pages[(int)p].Q("view"); view.enabled = middle != null; Ui.Show(clock, middle != null); Ui.Show(forceButton, middle != null); forces.Hide();
+            middle = pages[(int)p].Q("view"); bool back = !view.enabled; view.enabled = middle != null && !Studio; studioCamera.enabled = Studio; aircraft.Studio(Studio); Ui.Show(clock, view.enabled);
+            if (back && view.enabled) ExposureController.Active?.SnapExposure(); Ui.Show(forceButton, middle != null); forces.Hide();
             if (p == LabPage.Tokyo) FreshCity(); MoveTo(p == LabPage.Tokyo ? 1 : 0); cityView.ShowCity(p == LabPage.Tokyo && tiles == null);
             if (Flying) EnterFlight(p == LabPage.Tokyo); else { cityView.ShowWind(null, 0, 0); if (Current != null) Park(); }
             if (p == LabPage.Select) RefreshSelect();
@@ -117,7 +119,7 @@ namespace SoraFlightLab.Lab
         public void Open(AircraftDesign d)
         {
             Current = d; StopFlight(); undo.Clear(); committed = DesignStore.Clone(d); part = 0;
-            RebuildDesigner(); Rebuild(); if (Flying) EnterFlight(Page == LabPage.Tokyo); else Park();
+            OpenReference(); RebuildDesigner(); Rebuild(); if (Flying) EnterFlight(Page == LabPage.Tokyo); else Park();
         }
 
         /// The design changed: redraw now, analyse once the edits pause.
@@ -147,7 +149,7 @@ namespace SoraFlightLab.Lab
             if (Keyboard.current != null && Keyboard.current.mKey.wasPressedThisFrame && !Typing && middle != null) ShowForces(!forcesOn);
             if (Flying) UpdateFlight(); else aircraft.Animate(null, null, Time.deltaTime, designTilt);
             UpdateSound();
-            UpdateStudy(); UpdateDesigner(); UpdateClock(); MoveCamera(); cityView.Look(view.transform.position); if (middle != null) DrawForces();
+            UpdateStudy(); UpdateDesigner(); UpdateClock(); MoveCamera(); UpdateReference(); UpdateSettings(); if (view.enabled) cityView.Look(view.transform.position); if (middle != null) DrawForces();
         }
 
         bool Typing => root.focusController?.focusedElement is VisualElement e && (e is TextField || e.GetFirstAncestorOfType<TextField>() != null);
@@ -162,10 +164,10 @@ namespace SoraFlightLab.Lab
         VisualElement Viewport(VisualElement parent)
         {
             VisualElement m = Ui.Box(parent, "middle"); m.name = "view";
-            m.RegisterCallback<PointerDownEvent>(e => { if (e.target != m) return; dragPointer = e.pointerId; m.CapturePointer(e.pointerId); m.focusable = true; m.Focus(); });
-            m.RegisterCallback<PointerMoveEvent>(e => { if (dragPointer != e.pointerId || !m.HasPointerCapture(e.pointerId)) return; Orbit.x += e.deltaPosition.x * 0.3f; Orbit.y = Mathf.Clamp(Orbit.y + e.deltaPosition.y * 0.3f, -10, 89); });
-            m.RegisterCallback<PointerUpEvent>(e => { if (m.HasPointerCapture(e.pointerId)) m.ReleasePointer(e.pointerId); dragPointer = -1; });
-            m.RegisterCallback<WheelEvent>(e => Orbit.z = Mathf.Clamp(Orbit.z * Mathf.Exp(Mathf.Clamp(e.delta.y, -5, 5) * 0.06f), 5, 2500));
+            m.RegisterCallback<PointerDownEvent>(e => { if (e.target != m) return; dragPointer = e.pointerId; m.CapturePointer(e.pointerId); m.focusable = true; m.Focus(); if (Flat) GrabSheet(e.localPosition, e.button); });
+            m.RegisterCallback<PointerMoveEvent>(e => { if (dragPointer != e.pointerId || !m.HasPointerCapture(e.pointerId)) return; if (Flat) { DragFlat(e.localPosition, e.deltaPosition); return; } Orbit.x += e.deltaPosition.x * 0.3f; Orbit.y = Mathf.Clamp(Orbit.y + e.deltaPosition.y * 0.3f, Studio ? -89 : -10, 89); });
+            m.RegisterCallback<PointerUpEvent>(e => { if (m.HasPointerCapture(e.pointerId)) m.ReleasePointer(e.pointerId); dragPointer = -1; DropSheet(); });
+            m.RegisterCallback<WheelEvent>(e => { if (Flat) ZoomFlat(e.localMousePosition, Mathf.Exp(Mathf.Clamp(e.delta.y, -5, 5) * 0.06f)); else Orbit.z = Mathf.Clamp(Orbit.z * Mathf.Exp(Mathf.Clamp(e.delta.y, -5, 5) * 0.06f), 5, 2500); });
             return m;
         }
 
@@ -180,15 +182,15 @@ namespace SoraFlightLab.Lab
         void MoveCamera()
         {
             // Sizes are NaN until the first layout.
-            if (middle == null) return; Rect m = middle.worldBound, r = root.worldBound; if (!(r.width > 1 && m.width > 2)) return;
-            float up = Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad), across = up * view.aspect, cx = (m.center.x - r.center.x) / (0.5f * r.width) * across, cy = (m.center.y - r.center.y) / (0.5f * r.height) * up; Vector3 eye;
+            if (middle == null) return; Rect m = middle.worldBound, r = root.worldBound; if (!(r.width > 1 && m.width > 2)) return; if (Flat) { MoveFlat(m, r); return; }
+            Camera view = Eye; float up = Mathf.Tan(view.fieldOfView * 0.5f * Mathf.Deg2Rad), across = up * view.aspect, cx = (m.center.x - r.center.x) / (0.5f * r.width) * across, cy = (m.center.y - r.center.y) / (0.5f * r.height) * up; Vector3 eye;
             if (Flying && cameraMode == 2)
             {
                 eye = scenario.pad.ToVector3() + new Vector3(30, 14, -30); if (focus != eye) view.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(focus - eye) * Quaternion.Euler(-Mathf.Atan(cy) * Mathf.Rad2Deg, -Mathf.Atan(cx) * Mathf.Rad2Deg, 0)); return;
             }
             // Orbit is measured from the nose; the chase view turns with the heading and starts behind.
             Vector3 o = Orbit, at = AreaView ? scenario.pad.ToVector3() : focus; Quaternion q = Quaternion.Euler(o.y, Flying && cameraMode == 0 ? aircraft.transform.eulerAngles.y + o.x - 35 : o.x + 180, 0);
-            eye = at - q * new Vector3(cx, -cy, 1) * o.z; float floor = (float)(Ground?.At(eye.x, eye.z) ?? 0) + 0.5f; if (eye.y < floor) eye.y = floor; view.transform.SetPositionAndRotation(eye, q);
+            eye = at - q * new Vector3(cx, -cy, 1) * o.z; float floor = (float)(Ground?.At(eye.x, eye.z) ?? 0) + 0.5f; if (!Studio && eye.y < floor) eye.y = floor; view.transform.SetPositionAndRotation(eye, q);
         }
     }
 }

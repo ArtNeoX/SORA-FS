@@ -14,7 +14,7 @@ namespace SoraFlightLab.Evtol
         readonly Scenario sc; readonly FlightController fc;
         readonly List<Double3> route = new List<Double3>();
         readonly double cruise, decel;
-        int leg = 1; double speed, heading, settled;
+        int leg = 1; double speed, heading, settled; Double3 wind; bool windKnown;
         public FlightPhase phase = FlightPhase.Takeoff;
         public double crossTrack, altitudeError;
         public int Leg => leg;
@@ -31,6 +31,26 @@ namespace SoraFlightLab.Evtol
             heading = Bearing(route[1] - route[0]);
         }
 
+        const double TurnAccel = 3.2; // m/s², an 18 degree bank
+
+        /// Ground speed along a direction that gives an airspeed in the wind measured on the way, crabbing into it.
+        /// Always at least a third of the airspeed, so that a strong headwind cannot stop the flight.
+        double GroundSpeed(double airspeed, Double3 d)
+        {
+            double along = Double3.Dot(wind, d), across = wind.x * d.z - wind.z * d.x;
+            return Math.Max(Math.Sqrt(Math.Max(airspeed * airspeed - across * across, 0)) + along, airspeed / 3);
+        }
+
+        /// The same course and speed, reached round a curve. A velocity error across the path would otherwise slow the
+        /// aircraft down at every corner and swing its nose out of the turn.
+        static Double3 Turn(Double3 want, Double3 now)
+        {
+            now.y = 0; double v = now.Magnitude, w = Math.Sqrt(want.x * want.x + want.z * want.z); if (v < 8 || w < 8) return want;
+            double off = Num.Wrap(Bearing(want) - Bearing(now)); if (Math.Abs(off) > 2) return want;
+            Double3 f = now / v, r = new Double3(f.z, 0, -f.x); double across = Num.Clamp(v * off / 2.2, -TurnAccel, TurnAccel) / FlightController.VelocityGain;
+            Double3 o = f * w + r * across; o.y = want.y; double k = Num.Smooth(8, 16, Math.Min(v, w)); return want * (1 - k) + o * k;
+        }
+
         public static double Bearing(Double3 d) => Math.Atan2(d.x, d.z);
         public double InitialHeading => heading;
 
@@ -44,7 +64,8 @@ namespace SoraFlightLab.Evtol
 
         public void Step(SensedState s, bool onGround, double dt)
         {
-            Double3 p = s.position, vel = Double3.Zero;
+            Double3 p = s.position, vel = Double3.Zero, air = s.velocity - s.attitude.Rotate(s.airVelocity); air.y = 0;
+            wind = windKnown ? wind + (air - wind) * (dt / 4) : air; windKnown = true;
             double accel = 2.5;
             if (phase == FlightPhase.Takeoff)
             {
@@ -67,11 +88,12 @@ namespace SoraFlightLab.Evtol
                 if (!last && left < Math.Max(8, TurnLead(d, speed))) { leg++; Step(s, onGround, dt); return; }
 
                 double remaining = left; for (int i = leg + 1; i < route.Count; i++) { Double3 q = route[i] - route[i - 1]; q.y = 0; remaining += q.Magnitude; }
-                double allowed = Math.Sqrt(2 * decel * Math.Max(remaining - 4, 0)), want = Math.Min(cruise, Math.Min(allowed, 0.35 * remaining + 0.3));
-                double ground = Double3.Dot(new Double3(s.velocity.x, 0, s.velocity.z), d);
+                double allowed = Math.Sqrt(2 * decel * Math.Max(remaining - 4, 0)), top = GroundSpeed(cruise, d), want = Math.Min(top, Math.Min(allowed, 0.35 * remaining + 0.3));
+                double ground = Double3.Dot(new Double3(s.velocity.x, 0, s.velocity.z), d), over = Math.Sqrt(s.velocity.x * s.velocity.x + s.velocity.z * s.velocity.z);
+                if (over < 8) over = Math.Max(ground, 0);
                 // Never let the command run far ahead of the aircraft.
-                speed = Math.Min(Num.Clamp(want, speed - 3 * dt, speed + 1.8 * dt), Math.Max(ground, 0) + 7);
-                if (want < cruise - 0.5 && last) phase = FlightPhase.Approach; else if (speed > 0.93 * cruise) phase = FlightPhase.Cruise;
+                speed = Math.Min(Num.Clamp(want, speed - 3 * dt, speed + 1.8 * dt), over + 7);
+                if (want < top - 0.5 && last) phase = FlightPhase.Approach; else if (speed > 0.93 * top) phase = FlightPhase.Cruise;
 
                 double yRef = a.y + (b.y - a.y) * Num.Clamp(along / len, 0, 1);
                 if (last)
@@ -83,9 +105,9 @@ namespace SoraFlightLab.Evtol
                 altitudeError = p.y - yRef;
                 double climb = speed > 15 ? 4 : 2.5;
                 Double3 corr = Limit(side * -0.25, Math.Max(3, 0.35 * speed));
-                vel = d * speed + corr;
+                vel = Turn(d * speed + corr, s.velocity);
                 vel.y = Num.Clamp(0.45 * (yRef - p.y), -Math.Min(climb, 3.5), climb);
-                if (speed > 3) heading = Bearing(d);
+                if (speed > 3) heading = over > 10 && ground > 0 ? Bearing(s.velocity) : Bearing(d);
                 if (last && remaining < 6 && Math.Abs(ground) < 1.5 || last && along > len + 2) phase = FlightPhase.Descent;
                 accel = 3.2;
             }
@@ -118,7 +140,7 @@ namespace SoraFlightLab.Evtol
         {
             Double3 n = route[leg + 1] - route[leg]; n.y = 0; n = n.Normalized;
             double ang = Math.Acos(Num.Clamp(Double3.Dot(d, n), -1, 1));
-            return Math.Min(v * v / (Num.G * 0.40) * Math.Tan(0.5 * Math.Min(ang, 2.4)) + v * 1.2, 700);
+            return Math.Min(v * v / (0.92 * TurnAccel) * Math.Tan(0.5 * Math.Min(ang, 2.4)) + v * 1.6, 1000);
         }
 
         static Double3 Limit(Double3 v, double max) { double m = v.Magnitude; return m > max ? v * (max / m) : v; }

@@ -1,7 +1,7 @@
 {
     "name": "SoraFlightLab.Lab",
     "rootNamespace": "SoraFlightLab.Lab",
-    "references": ["SoraFlightLab.Geo", "SoraFlightLab.Evtol", "SoraFlightLab.TimeOfDay", "Unity.InputSystem"],
+    "references": ["SoraFlightLab.Geo", "SoraFlightLab.Evtol", "SoraFlightLab.TimeOfDay", "Unity.InputSystem", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

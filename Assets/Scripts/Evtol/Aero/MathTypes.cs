@@ -139,22 +139,27 @@ namespace SoraFlightLab.Evtol
             return x;
         }
 
-        /// min |diag(w)(B u - v)|^2 + eps |(u - pref) / range|^2 with lo <= u <= hi.
-        /// Redistributed pseudo-inverse (solve, pin what hits a limit, solve again for the rest),
-        /// then coordinate descent, which can only improve it. u is the result.
+        /// min |diag(w)(B u - v)|^2 + eps |(u - pref) / range|^2 with lo <= u <= hi. u is the result.
+        ///
+        /// Exact, by an active set (Stark and Parker's BVLS): solve for the free ones, stop at the first limit that is
+        /// hit and hold that one there, and let go again of any that would rather move back inside. A shortcut that
+        /// never lets go returns half the lift now and then, with rotors to spare.
         public static void BoxLeastSquares(double[,] b, double[] v, double[] w, double[] lo, double[] hi,
-            double[] pref, double eps, double[] u, int sweeps, double[] residual)
+            double[] pref, double eps, double[] u, double[] residual)
         {
             int m = v.Length, n = u.Length;
-            var free = new bool[n];
-            for (int i = 0; i < n; i++) { free[i] = hi[i] > lo[i]; u[i] = Num.Clamp(pref[i], lo[i], hi[i]); }
-            var k2 = new double[m, m]; var e = new double[m];
-            for (int pass = 0; pass < n; pass++)
+            var free = new bool[n]; var p = new double[n]; var z = new double[n]; var k2 = new double[m, m]; var e = new double[m];
+            for (int i = 0; i < n; i++) { free[i] = hi[i] > lo[i]; u[i] = p[i] = Num.Clamp(pref[i], lo[i], hi[i]); }
+            void Residual()
+            {
+                for (int r = 0; r < m; r++) { double s = -v[r]; for (int i = 0; i < n; i++) s += b[r, i] * u[i]; residual[r] = s; }
+            }
+            for (int pass = 0; pass < 6 * n; pass++)
             {
                 for (int r = 0; r < m; r++)
                 {
                     e[r] = v[r] * w[r];
-                    for (int i = 0; i < n; i++) e[r] -= w[r] * b[r, i] * (free[i] ? Num.Clamp(pref[i], lo[i], hi[i]) : u[i]);
+                    for (int i = 0; i < n; i++) e[r] -= w[r] * b[r, i] * (free[i] ? p[i] : u[i]);
                     for (int c = 0; c < m; c++)
                     {
                         double s = r == c ? eps + 1e-12 : 0;
@@ -163,47 +168,29 @@ namespace SoraFlightLab.Evtol
                     }
                 }
                 double[] y = Solve(k2, Factor(k2), e);
-                bool pinned = false;
+                double step = 1; int stop = -1;
                 for (int i = 0; i < n; i++)
                 {
                     if (!free[i]) continue;
-                    double g = hi[i] - lo[i], s = 0;
-                    for (int r = 0; r < m; r++) s += b[r, i] * w[r] * y[r];
-                    double x = Num.Clamp(pref[i], lo[i], hi[i]) + g * g * s;
-                    u[i] = Num.Clamp(x, lo[i], hi[i]);
-                    if (u[i] != x) { free[i] = false; pinned = true; }
+                    double g = hi[i] - lo[i], s = 0; for (int r = 0; r < m; r++) s += b[r, i] * w[r] * y[r];
+                    z[i] = p[i] + g * g * s;
+                    double to = z[i] > hi[i] ? hi[i] : z[i] < lo[i] ? lo[i] : double.NaN; if (double.IsNaN(to)) continue;
+                    double part = (to - u[i]) / (z[i] - u[i]); if (part < step || stop < 0) { step = Num.Clamp(part, 0, 1); stop = i; }
                 }
-                if (!pinned) break;
-            }
-            for (int r = 0; r < m; r++)
-            {
-                double s = -v[r];
-                for (int i = 0; i < n; i++) s += b[r, i] * u[i];
-                residual[r] = s;
-            }
-            for (int k = 0; k < sweeps; k++)
-            {
-                double moved = 0;
+                for (int i = 0; i < n; i++) if (free[i]) u[i] = Num.Clamp(u[i] + step * (z[i] - u[i]), lo[i], hi[i]);
+                if (stop >= 0) { free[stop] = false; u[stop] = z[stop] > hi[stop] ? hi[stop] : lo[stop]; continue; }
+                Residual();
+                double worst = 1e-9; int release = -1;
                 for (int i = 0; i < n; i++)
                 {
-                    double range = hi[i] - lo[i];
-                    if (range <= 0) continue;
-                    double reg = eps / (range * range);
-                    double g = reg * (u[i] - pref[i]), h = reg;
-                    for (int r = 0; r < m; r++)
-                    {
-                        double bw = b[r, i] * w[r] * w[r];
-                        g += bw * residual[r];
-                        h += bw * b[r, i];
-                    }
-                    double nu = Num.Clamp(u[i] - g / h, lo[i], hi[i]), d = nu - u[i];
-                    if (d == 0) continue;
-                    u[i] = nu;
-                    for (int r = 0; r < m; r++) residual[r] += b[r, i] * d;
-                    moved = Math.Max(moved, Math.Abs(d) / range);
+                    double range = hi[i] - lo[i]; if (free[i] || range <= 0) continue;
+                    double g = eps * (u[i] - pref[i]) / range; for (int r = 0; r < m; r++) g += range * b[r, i] * w[r] * w[r] * residual[r];
+                    double gain = u[i] >= hi[i] ? g : -g; if (gain > worst) { worst = gain; release = i; }
                 }
-                if (moved < 1e-5) break;
+                if (release < 0) return;
+                free[release] = true;
             }
+            Residual();
         }
     }
 }

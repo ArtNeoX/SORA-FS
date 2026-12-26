@@ -10,6 +10,7 @@ namespace SoraFlightLab.Evtol
     ///   aircraft/&lt;id&gt;/rotors/&lt;name&gt;.json  rotor definitions and positions
     ///   aircraft/&lt;id&gt;/powertrain.json    battery, motors, rotors they drive
     ///   aircraft/&lt;id&gt;/results/           analysis.json, metrics.json, flights/*.csv + *.json
+    ///   aircraft/&lt;id&gt;/reference/         reference.json and the drawings it places over the views
     ///   scenarios/*.json                 missions, wind, failures
     ///   study/*.json, *.csv              all designs and their comparison
     ///   city/*.json, city/*/             exported buildings, in one file or in tiles
@@ -82,6 +83,28 @@ namespace SoraFlightLab.Evtol
             string r = Path.Combine(f, "rotors");
             if (Directory.Exists(r)) { string[] files = Directory.GetFiles(r, "*.json"); Array.Sort(files, StringComparer.OrdinalIgnoreCase); foreach (string file in files) d.rotors.Add(Read<RotorDef>(file)); }
             return d;
+        }
+
+        // ---- reference drawings ---------------------------------------------------------------
+
+        public string ReferenceFile(string id, string file) => Path.Combine(Folder(id), "reference", Path.GetFileName(file));
+        public ReferenceSet LoadReference(string id) { string p = ReferenceFile(id, "reference.json"); return File.Exists(p) ? Read<ReferenceSet>(p) : new ReferenceSet(); }
+        public void SaveReference(string id, ReferenceSet s) => Write(ReferenceFile(id, "reference.json"), JsonUtility.ToJson(s, true));
+
+        /// Copies a drawing beside the design, so that the design folder stays complete. Returns its file name there.
+        public string ImportReference(string id, int view, string path)
+        {
+            path = path.Trim().Trim('"'); if (!File.Exists(path)) throw new ArgumentException("There is no file " + path);
+            string kind = Path.GetExtension(path).ToLowerInvariant(); if (kind != ".png" && kind != ".jpg" && kind != ".jpeg") throw new ArgumentException("Only PNG and JPG drawings can be used. Export a PDF page as PNG first.");
+            string to = ReferenceFile(id, ReferenceSet.Names[view] + kind); Directory.CreateDirectory(Path.GetDirectoryName(to));
+            if (Path.GetFullPath(to) != Path.GetFullPath(path)) File.Copy(path, to, true); return Path.GetFileName(to);
+        }
+
+        /// A design saved under a new name keeps its drawings.
+        public void CopyReference(string from, string to)
+        {
+            string a = Path.Combine(Folder(from), "reference"), b = Path.Combine(Folder(to), "reference"); if (from == to || !Directory.Exists(a) || Directory.Exists(b)) return;
+            Directory.CreateDirectory(b); foreach (string f in Directory.GetFiles(a)) File.Copy(f, Path.Combine(b, Path.GetFileName(f)));
         }
 
         /// A deep copy, through the same JSON as the files.

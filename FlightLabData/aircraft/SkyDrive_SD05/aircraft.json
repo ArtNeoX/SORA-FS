@@ -1,0 +1,93 @@
+{
+    "formatVersion": 1,
+    "id": "SkyDrive_SD05",
+    "name": "SkyDrive SD05",
+    "notes": "",
+    "configuration": 0,
+    "fuselage": {
+        "stations": [
+            {
+                "z": -2.62,
+                "width": 0.12,
+                "height": 0.14,
+                "yOffset": 0.45
+            },
+            {
+                "z": -2.0700000000000005,
+                "width": 0.615,
+                "height": 0.6599999999999999,
+                "yOffset": 0.28500000000000005
+            },
+            {
+                "z": -1.52,
+                "width": 1.15,
+                "height": 1.18,
+                "yOffset": 0.12
+            },
+            {
+                "z": -0.524,
+                "width": 1.5,
+                "height": 1.8,
+                "yOffset": 0.0
+            },
+            {
+                "z": 0.48,
+                "width": 1.5,
+                "height": 1.9,
+                "yOffset": -0.04
+            },
+            {
+                "z": 1.664,
+                "width": 1.125,
+                "height": 1.12,
+                "yOffset": -0.25
+            },
+            {
+                "z": 2.022,
+                "width": 0.6575,
+                "height": 0.57,
+                "yOffset": -0.34
+            },
+            {
+                "z": 2.14,
+                "width": 0.19,
+                "height": 0.22,
+                "yOffset": -0.39
+            }
+        ],
+        "formFactor": 1.35,
+        "extraDragArea": 0.55
+    },
+    "wings": [],
+    "masses": [
+        {
+            "name": "Rotor ring and booms",
+            "kg": 160.0,
+            "x": 0.0,
+            "y": 1.1,
+            "z": 0.0
+        },
+        {
+            "name": "Avionics and wiring",
+            "kg": 81.0,
+            "x": 0.0,
+            "y": -0.2,
+            "z": 0.6
+        },
+        {
+            "name": "Cabin and landing gear",
+            "kg": 50.0,
+            "x": 0.0,
+            "y": -0.6,
+            "z": 0.1
+        }
+    ],
+    "payloadKg": 120.0,
+    "payloadX": 0.0,
+    "payloadY": 0.0,
+    "payloadZ": 0.1,
+    "mtowOverrideKg": 800.0,
+    "gearHeight": 1.1,
+    "gearHalfTrack": 1.0,
+    "gearHalfBase": 0.8
+}

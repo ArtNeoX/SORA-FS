@@ -30,7 +30,7 @@ namespace SoraFlightLab.Lab
             if (Flying)
             {
                 LoadState s = null; if (replay != null) { if (replayLoads != null) s = replayLoads[SampleIndex(replay, replayTime)]; } else if (flight != null && flight.samples.Count > 0) s = flight.sim.Loads();
-                AircraftModel m = flight?.sim.model; if (s == null || m == null) { forces.Hide(); return; } forces.Show(s, m, aircraft, view); return;
+                AircraftModel m = flight?.sim.model; if (s == null || m == null) { forces.Hide(); return; } forces.Show(s, m, aircraft, Eye); return;
             }
             if (loading != null && loading.IsCompleted) { if (loading.Status == TaskStatus.RanToCompletion) designLoads = loading.Result; else Say(loading.Exception.GetBaseException().Message, true); loading = null; }
             bool fresh = designLoads != null && designLoads.version == version && designLoads.cruise == cruiseLoads;
@@ -40,7 +40,7 @@ namespace SoraFlightLab.Lab
                 AircraftDesign d = DesignStore.Clone(Current); AnalysisResult a = Analysis; int v = version; bool c = cruiseLoads;
                 loading = Task.Run(() => { var m = new AircraftModel(d); return new DesignLoads { state = DesignAnalysis.Loads(m, a, c, out _), model = m, version = v, cruise = c }; });
             }
-            if (fresh) forces.Show(designLoads.state, designLoads.model, aircraft, view); else forces.Hide();
+            if (fresh) forces.Show(designLoads.state, designLoads.model, aircraft, Eye); else forces.Hide();
         }
     }
 }

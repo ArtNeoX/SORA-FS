@@ -29,6 +29,7 @@ namespace SoraFlightLab.Evtol
         public bool tiltJammed;
         public double batteryPowerFraction = 1;
         public Double3 aeroForce, aeroMoment;     // wing and fuselage, body axes
+        public Double3 rotorForce, rotorMoment;   // all rotors with their in-plane loads, body axes
         public Double3 fuselageForce; readonly Double3[] hubAir; // for LoadState
         public double Rho => rho; public double Sound => sound;
         public Double3 acceleration;              // world, gravity included
@@ -37,7 +38,7 @@ namespace SoraFlightLab.Evtol
         public double aileron, elevator, rudder;  // rad, as flown in the last step
         public bool onGround, crashed; public string crashReason = "";
         public double touchdownSpeed;
-        readonly Double3[] stripWind, gear;
+        readonly Double3[] stripWind, gear; readonly double[] topThrust, topInflow; // of fixed-pitch rotors at top speed
         readonly double[] inertia;
         readonly double rho, sound;
         double powerScale = 1;
@@ -48,14 +49,15 @@ namespace SoraFlightLab.Evtol
             model = m; env = e; rho = Atmosphere.Density(altitude); sound = Atmosphere.SpeedOfSound(altitude);
             int n = m.rotors.Length;
             omega = new double[n]; collective = new double[n]; inflow = new double[n]; tilt = new double[n]; thrust = new double[n];
-            torque = new double[n]; power = new double[n]; maxThrust = new double[n]; staticThrust = new double[n]; motorFailed = new bool[n]; inertia = new double[n]; hubAir = new Double3[n];
+            torque = new double[n]; power = new double[n]; maxThrust = new double[n]; staticThrust = new double[n]; motorFailed = new bool[n]; inertia = new double[n]; topThrust = new double[n]; topInflow = new double[n]; hubAir = new Double3[n];
             stripWind = new Double3[m.wing.strips.Count];
             for (int i = 0; i < n; i++)
             {
                 RotorUnit u = m.rotors[i];
                 tilt[i] = u.def.tiltDeg;
                 inertia[i] = 7.5 * u.def.Solidity * u.bet.Area * u.def.radius * u.def.radius / 3 + 0.3;
-                staticThrust[i] = maxThrust[i] = u.MaxThrust(false, 0, 0, rho, sound);
+                topThrust[i] = staticThrust[i] = maxThrust[i] = u.MaxThrust(false, 0, 0, rho, sound);
+                topInflow[i] = RotorBet.Kappa * Math.Sqrt(staticThrust[i] / (2 * rho * u.bet.Area));
                 collective[i] = u.def.variablePitch ? 4 * Num.Deg : u.def.collectiveDeg * Num.Deg;
             }
             AircraftDesign d = m.design; Double3 cg = m.mass.cg;
@@ -102,7 +104,7 @@ namespace SoraFlightLab.Evtol
                 Double3 plane = hub - axis * vn;
                 double vt = plane.Magnitude;
                 Double3 e1 = vt > 1e-6 ? plane / vt : new Double3(1, 0, 0), e2 = Double3.Cross(axis, e1);
-                if (omega[i] < 5 && c.thrust[i] < 1) { thrust[i] = torque[i] = power[i] = 0; inflow[i] *= 0.95; omega[i] = 0; LimitThrust(i, vn); continue; }
+                if (omega[i] < 5 && c.thrust[i] < 1) { thrust[i] = torque[i] = power[i] = 0; inflow[i] *= 0.95; omega[i] = 0; LimitThrust(i, vn, vt); continue; }
 
                 RotorLoads l = u.bet.Evaluate(Math.Max(omega[i], 5), collective[i], vn, vt, d.spin, inflow[i], rho, sound);
                 // Dynamic inflow (uniform Pitt-Peters): apparent mass 8/3 rho R^3 against momentum.
@@ -115,9 +117,10 @@ namespace SoraFlightLab.Evtol
                 force += f;
                 moment += Double3.Cross(arm, f) - axis * (d.spin * l.torque) + e1 * l.momentAlong + e2 * l.momentAcross;
                 Drive(i, c.thrust[i], l, dt);
-                LimitThrust(i, vn);
+                LimitThrust(i, vn, vt);
                 totalPower += power[i] / u.efficiency;
             }
+            rotorForce = force; rotorMoment = moment;
             totalPower += 3000; // avionics and cooling
             energyUsed += totalPower * dt;
             double available = model.design.powertrain.MaxPowerW * batteryPowerFraction;
@@ -214,18 +217,32 @@ namespace SoraFlightLab.Evtol
             }
             else
             {
-                double k = Math.Max(l.thrust / Math.Max(omega[i] * omega[i], 25), 0.3 * staticThrust[i] / (u.MaxOmega * u.MaxOmega));
-                target = Num.Clamp(Math.Sqrt(Math.Max(command, 0) / k), 0, u.MaxOmega);
+                // The speed for the missing thrust at the hover rate, so it settles on the command in any inflow.
+                double k = staticThrust[i] / (u.MaxOmega * u.MaxOmega);
+                target = command < 1 && model.HasWing ? 0 : Num.Clamp(Math.Sqrt(Math.Max(omega[i] * omega[i] + (Math.Max(command, 0) - l.thrust) / k, 0)), 0, u.MaxOmega);
             }
             double accel = (target - omega[i]) / 0.10;
             double top = (limit / Math.Max(omega[i], 5) - l.torque) / inertia[i];
             omega[i] = Math.Max(0, omega[i] + Math.Min(accel, motorFailed[i] ? Math.Min(top, -0.3 * omega[i]) : top) * dt);
         }
 
-        void LimitThrust(int i, double vn)
+        void LimitThrust(int i, double vn, double vt)
         {
             RotorUnit u = model.rotors[i];
             double t = staticThrust[i];
+            if (!u.def.variablePitch)
+            {
+                // Air coming down through a fixed-pitch rotor takes incidence off the blades: at top speed it makes
+                // less than in the hover. Worked out ten times a second, one rotor after the other.
+                if ((step + i) % 10 == 0)
+                {
+                    // Sinking only adds thrust, and momentum theory has no steady answer there: count it as hovering.
+                    double into = Math.Max(vn, 0), top = u.bet.Evaluate(u.MaxOmega, collective[i], into, vt, u.def.spin, topInflow[i], rho, sound).thrust, vm = topInflow[i] / RotorBet.Kappa;
+                    topInflow[i] = 0.75 * topInflow[i] + 0.25 * RotorBet.Kappa * Math.Max(top, 0) / (2 * rho * u.bet.Area * Math.Max(Math.Sqrt(vt * vt + (into + vm) * (into + vm)), 1));
+                    topThrust[i] = Num.Clamp(top, 0.05 * staticThrust[i], 1.3 * staticThrust[i]);
+                }
+                t = topThrust[i];
+            }
             if (vn > 1) t = Math.Min(t, 0.80 * u.maxPower * powerScale / (vn + Math.Max(inflow[i], 1)));
             maxThrust[i] = t * Math.Pow(Math.Max(powerScale, 1e-3), 2.0 / 3);
         }

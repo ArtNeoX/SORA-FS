@@ -38,7 +38,16 @@ namespace SoraFlightLab.Lab
         /// A tiled city around the origin, drawn as the camera moves; null for none.
         public void Follow(CityTiles tiles, double lat, double lon, GroundGrid ground, LabWorld world, CityModel model)
         {
-            stream?.Clear(); stream = tiles == null ? null : new CityStream(this, streamed, world, tiles, lat, lon, ground, model);
+            stream?.Clear(); stream = tiles == null ? null : new CityStream(this, streamed, world, tiles, lat, lon, ground, model); stream?.Set(detail);
+        }
+
+        CityDetail detail = CityDetail.Levels[2]; bool shadows = true;
+
+        /// How much is drawn, and whether it casts shadows.
+        public void Show(CityDetail d, bool shade)
+        {
+            detail = d; stream?.Set(d); if (shade == shadows) return; shadows = shade;
+            foreach (Transform t in new[] { city, streamed }) foreach (MeshRenderer r in t.GetComponentsInChildren<MeshRenderer>(true)) if (r.name == "Buildings") r.shadowCastingMode = shadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
         }
 
         public void Look(Vector3 eye) => stream?.Follow(eye);
@@ -47,7 +56,7 @@ namespace SoraFlightLab.Lab
         public GameObject Draw(Transform parent, Batch houses, Batch roads = null)
         {
             if (roads != null && roads.v.Count > 0) Shapes.Part(parent, "Roads", roads.Build("Roads"), road).GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
-            GameObject g = Shapes.Part(parent, "Buildings", houses.Build("Buildings"), building); if (roads == null) g.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off; return g;
+            GameObject g = Shapes.Part(parent, "Buildings", houses.Build("Buildings"), building); if (roads == null || !shadows) g.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off; return g;
         }
 
         /// d must stand on the ground already (CityData.OnGround).
@@ -56,7 +65,7 @@ namespace SoraFlightLab.Lab
             Shapes.Clear(city); var houses = new Dictionary<Vector2Int, Batch>(); var roads = new Dictionary<Vector2Int, Batch>();
             foreach (Building b in d.buildings) if (b.x.Count >= 3) Extrude(In(houses, b.x[0], b.z[0]), b);
             foreach (Road r in d.roads) if (r.x.Count >= 2 && r.x.Count == r.z.Count) Ribbon(In(roads, r.x[0], r.z[0]), r, ground);
-            foreach (Batch b in houses.Values) Shapes.Part(city, "Buildings", b.Build("Buildings"), building);
+            foreach (Batch b in houses.Values) Shapes.Part(city, "Buildings", b.Build("Buildings"), building).GetComponent<MeshRenderer>().shadowCastingMode = shadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
             foreach (Batch b in roads.Values) Shapes.Part(city, "Roads", b.Build("Roads"), road).GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
             foreach (Vertiport v in d.vertiports) Pad(city, new Vector3((float)v.x, (float)v.y, (float)v.z), (float)v.radius);
         }

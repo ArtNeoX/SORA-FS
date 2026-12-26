@@ -436,7 +436,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2722093699481043075, guid: b30f77958377a6c4c9afaf461a954583, type: 3}
       propertyPath: m_Intensity
-      value: 1.6442513
+      value: 344.68283
       objectReference: {fileID: 0}
     - target: {fileID: 2722093699481043075, guid: b30f77958377a6c4c9afaf461a954583, type: 3}
       propertyPath: m_Shadows.m_Type
@@ -572,6 +572,7 @@ MonoBehaviour:
   cityView: {fileID: 1266502234}
   world: {fileID: 692572217}
   forceMaterial: {fileID: 2100000, guid: ca3a15a50f633e74e9d1f26a42949c84, type: 2}
+  sheetMaterial: {fileID: 2100000, guid: db5b8ff642d5dde44b19b4f405f4e8be, type: 2}
   rotorClip: {fileID: 8300000, guid: 5756cadbfd3a95246ab22e585f083072, type: 3}
   dataFolder: 
 --- !u!114 &692572215
@@ -709,6 +710,7 @@ MonoBehaviour:
   rotor: {fileID: 2100000, guid: fd5095cc97e93f341b93d67f9256a570, type: 2}
   disc: {fileID: 2100000, guid: 8abc4c755a5b19e408d561068582ad7f, type: 2}
   failed: {fileID: 2100000, guid: 028203433f517204294f12cc4693e051, type: 2}
+  studio: {fileID: 2100000, guid: f2d5db4cd1f53df4ca3df3cfdd4055dd, type: 2}
 --- !u!4 &1452158248
 Transform:
   m_ObjectHideFlags: 0

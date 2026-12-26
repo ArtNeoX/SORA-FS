@@ -72,7 +72,7 @@ namespace SoraFlightLab.Evtol
                 b[0, i] = 1; b[1, i] = arm.z; b[2, i] = arm.x; b[3, i] = -r.spin * torquePerThrust[i];
             }
             var res = new double[4];
-            Linear.BoxLeastSquares(b, new[] { weight, 0, 0, 0 }, new[] { 1, 1, 1, yawFree ? 1e-3 : 1 }, new double[n], max, new double[n], weight * weight * 1e-6, t, 400, res);
+            Linear.BoxLeastSquares(b, new[] { weight, 0, 0, 0 }, new[] { 1, 1, 1, yawFree ? 1e-3 : 1 }, new double[n], max, new double[n], weight * weight * 1e-6, t, res);
             return Math.Abs(res[0]) < 0.01 * weight && Math.Abs(res[1]) < 0.01 * weight && Math.Abs(res[2]) < 0.01 * weight && (yawFree || Math.Abs(res[3]) < 0.02 * weight);
         }
 
@@ -380,7 +380,7 @@ namespace SoraFlightLab.Evtol
                 var b = new[,] { { cp, sp, Math.Cos(tx) }, { -sp, cp, Math.Sin(tx) } };
                 var res = new double[2];
                 Linear.BoxLeastSquares(b, new[] { m.Weight - up, -fwd }, new[] { 1.0, 1.0 }, new double[3], new[] { Math.Max(tl, 0), Math.Max(tp, 0), Math.Max(tt, 0) },
-                    new double[3], 1, new double[3], 200, res);
+                    new double[3], 1, new double[3], res);
                 if (Math.Abs(res[0]) < 0.04 * m.Weight && Math.Abs(res[1]) < 0.04 * m.Weight) return true;
             }
             return false;

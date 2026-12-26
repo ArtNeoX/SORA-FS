@@ -20,6 +20,9 @@ namespace SoraFlightLab.Evtol
     /// and surfaces by a bounded least squares, which also covers a dead motor.
     public sealed class FlightController
     {
+        /// Acceleration asked for per m/s of velocity error.
+        public const double VelocityGain = 0.7;
+        const double MaxLean = 25 * Num.Deg;
         readonly FlightModel sim; readonly AircraftModel m;
         public readonly ActuatorCommand command;
         readonly double vs, clAlpha, cl0, alphaMax;
@@ -27,7 +30,7 @@ namespace SoraFlightLab.Evtol
         readonly double elevatorLift;
         readonly double[,] b; readonly double[] lo, hi, pref, u, v = new double[5], w = new double[5], res = new double[5];
         readonly bool[] known; readonly double[] failedFor;
-        Double3 aeroF, aeroM; double alphaTrim, climbIntegral, betaFilter, tiltTarget; bool wingborne;
+        Double3 aeroF, aeroM, extraF, extraM; double tiltLimit = MaxLean, yawAccel = 0.2; double alphaTrim, climbIntegral, betaFilter, tiltTarget; bool wingborne;
         double airPath; public double marginUsed, attitudeError, climbError;
         /// Speed at which the wing can carry everything; 0 without a wing.
         public readonly double WingborneSpeed;
@@ -81,10 +84,20 @@ namespace SoraFlightLab.Evtol
             Double3 surf = aileronMoment * (q * command.aileron) + elevatorMoment * (q * command.elevator) + rudderMoment * (q * command.rudder);
             aeroM += (sim.aeroMoment - surf - aeroM) * tau;
 
+            // What the rotors do beyond thrust and torque: drag and side force in the disc plane and the moments of an
+            // uneven inflow. On a rotor flying edge-on or at an angle these are larger than the yaw and pitch it steers with.
+            Double3 fr = Double3.Zero, mr = Double3.Zero;
+            for (int i = 0; i < m.rotors.Length; i++)
+            {
+                RotorDef d = m.rotors[i].def; Double3 a = d.Axis(sim.tilt[i]);
+                fr += a * sim.thrust[i]; mr += Double3.Cross(d.Position - m.mass.cg, a) * sim.thrust[i] - a * (d.spin * sim.torque[i]);
+            }
+            extraF += (sim.rotorForce - fr - extraF) * tau; extraM += (sim.rotorMoment - mr - extraM) * tau;
+
             s.attitude.ToAttitude(out double psi, out double theta, out double phi);
             double mass = m.mass.total, g = Num.G, va = s.airspeed;
             Double3 err = target - s.velocity; climbError = err.y;
-            var ah = new Double3(err.x, 0, err.z) * 0.7;
+            var ah = new Double3(err.x, 0, err.z) * VelocityGain;
             double am = ah.Magnitude; if (am > maxAccel) ah = ah * (maxAccel / am);
             climbIntegral = Num.Clamp(climbIntegral + 0.35 * err.y * dt, -2, 2);
             double ay = Num.Clamp(1.4 * err.y + climbIntegral, -2.5, 2.5);
@@ -103,7 +116,7 @@ namespace SoraFlightLab.Evtol
             }
             double needF = mass * Double3.Dot(ah, fwd) - Double3.Dot(aeroW, fwd), needR = mass * Double3.Dot(ah, right) - (wingborne ? 0 : Double3.Dot(aeroW, right));
             double vertical = mass * (g + ay);
-            if (!wing) pitch = -Num.Clamp(Math.Atan2(needF, vertical), -25 * Num.Deg, 25 * Num.Deg);
+            if (!wing) pitch = -Num.Clamp(Math.Atan2(needF, vertical), -MaxLean, tiltLimit);
             else
             {
                 double hover = Num.Clamp(Math.Atan2(-needF, vertical), 0, 8 * Num.Deg);
@@ -133,11 +146,13 @@ namespace SoraFlightLab.Evtol
             Quat want = Quat.FromAttitude(hd, pitch, roll);
             Double3 e = (s.attitude.Conjugate * want).ToRotationVector();
             attitudeError = Math.Sqrt(e.x * e.x + e.z * e.z);
-            var rateCmd = new Double3(Num.Clamp(2.2 * e.x, -0.5, 0.5), Num.Clamp(1.0 * e.y, -0.4, 0.4), Num.Clamp(2.4 * e.z, -0.8, 0.8));
+            // No faster round than the yaw it has left can stop again.
+            double yawMax = Math.Min(0.4, Math.Sqrt(yawAccel * Math.Abs(e.y)));
+            var rateCmd = new Double3(Num.Clamp(2.2 * e.x, -0.5, 0.5), Num.Clamp(1.0 * e.y, -yawMax, yawMax), Num.Clamp(2.4 * e.z, -0.8, 0.8));
             rateCmd += s.attitude.Conjugate.Rotate(new Double3(0, turn, 0));
 
             // Total force wanted minus what the air already gives, in body axes.
-            Double3 f = s.attitude.Conjugate.Rotate(new Double3(mass * ah.x, vertical, mass * ah.z)) - aeroF;
+            Double3 f = s.attitude.Conjugate.Rotate(new Double3(mass * ah.x, vertical, mass * ah.z)) - aeroF - extraF;
             TiltSchedule(f, va, dt);
             Allocate(s, f, rateCmd, 1, q, dt);
         }
@@ -156,10 +171,10 @@ namespace SoraFlightLab.Evtol
             Double3 dr = rateCmd - s.rate;
             double ix = m.mass.ixx, iy = m.mass.iyy, iz = m.mass.izz;
             Double3 h = new Double3(ix * s.rate.x, iy * s.rate.y, iz * s.rate.z);
-            Double3 mt = new Double3(ix * Num.Clamp(5 * dr.x, -2, 2), iy * Num.Clamp(3 * dr.y, -0.8, 0.8), iz * Num.Clamp(5.5 * dr.z, -2.5, 2.5)) + Double3.Cross(s.rate, h) - aeroM;
+            Double3 mt = new Double3(ix * Num.Clamp(5 * dr.x, -2, 2), iy * Num.Clamp(3 * dr.y, -0.8, 0.8), iz * Num.Clamp(5.5 * dr.z, -2.5, 2.5)) + Double3.Cross(s.rate, h) - aeroM - extraM;
             double wt = m.Weight;
             v[0] = f.y; v[1] = f.z; v[2] = mt.x; v[3] = mt.y; v[4] = mt.z;
-            w[0] = forceWeight * (wingborne ? 0.02 : 1) / wt; w[1] = 0.8 * forceWeight / wt; w[2] = 2.5 / wt; w[3] = 0.2 / wt; w[4] = 2.5 / wt;
+            w[0] = forceWeight * (wingborne ? 0.02 : 1) / wt; w[1] = 0.8 * forceWeight / wt; w[2] = 2.5 / wt; w[3] = (m.HasWing ? 0.2 : 0.6) / wt; w[4] = 2.5 / wt;
             double used = 0;
             for (int i = 0; i < n; i++)
             {
@@ -185,8 +200,13 @@ namespace SoraFlightLab.Evtol
             // would drive every rotor to a limit and cost lift.
             double yaw = 0.35 * Math.Abs(b[3, n + 2]) * (hi[n + 2] > 0 ? 1 : 0);
             for (int i = 0; i < n; i++) yaw += 0.2 * Math.Abs(b[3, i]) * hi[i];
+            yawAccel = Num.Clamp((yaw - Math.Abs(aeroM.y + extraM.y)) / iy, 0.02, 2);
             v[3] = Num.Clamp(v[3], -yaw, yaw);
-            Linear.BoxLeastSquares(b, v, w, lo, hi, pref, 2e-5, u, 12, res);
+            Linear.BoxLeastSquares(b, v, w, lo, hi, pref, 2e-5, u, res);
+            // Rotors at their limit cannot hold a wingless aircraft up and nose-down in fast air: lean less until they can.
+            double Short(int r, double scale) => Math.Abs(res[r]) / scale;
+            bool strained = Short(0, wt) > 0.05 || Short(2, wt) > 0.10 || Short(4, wt) > 0.10;
+            tiltLimit = Num.Clamp(tiltLimit + (strained ? -20 : 4) * Num.Deg * dt, 4 * Num.Deg, MaxLean);
             for (int i = 0; i < n; i++)
             {
                 command.thrust[i] = u[i];
@@ -203,7 +223,7 @@ namespace SoraFlightLab.Evtol
         public void Direct(SensedState s, double lift, double pitch, double roll, double yaw, double push, double tilt, double dt)
         {
             Failures(dt);
-            wingborne = false; aeroM = Double3.Zero;
+            wingborne = false; aeroM = extraF = extraM = Double3.Zero;
             tiltTarget += Num.Clamp(tilt - tiltTarget, -20 * dt, 20 * dt);
             for (int i = 0; i < command.tiltDeg.Length; i++) command.tiltDeg[i] = tiltTarget;
             double t = lift * 1.6 * m.Weight, a = tiltTarget * Num.Deg;
@@ -215,7 +235,7 @@ namespace SoraFlightLab.Evtol
         public void Idle(double dt)
         {
             for (int i = 0; i < command.thrust.Length; i++) { command.thrust[i] = 0; command.tiltDeg[i] = tiltTarget = 0; }
-            command.aileron = command.elevator = command.rudder = 0; climbIntegral = alphaTrim = airPath = 0; wingborne = false;
+            command.aileron = command.elevator = command.rudder = 0; climbIntegral = alphaTrim = airPath = 0; extraF = extraM = Double3.Zero; tiltLimit = MaxLean; wingborne = false;
         }
     }
 }
