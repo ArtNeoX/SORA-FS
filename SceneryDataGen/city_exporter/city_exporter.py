@@ -9,7 +9,7 @@ PLATEAU has no roads or helipads here, so add a saved or fresh OSM reply with --
 Writes a "sora-city" JSON file: metres, x east and z north of the origin, heights above ground.
 Unity stands everything on the terrain.
 """
-import argparse, json, math, os, re, sys, urllib.parse, urllib.request
+import argparse, json, math, os, re, ssl, sys, urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 
 OVERPASS = "https://overpass-api.de/api/interpreter"
@@ -198,8 +198,10 @@ def from_gml(paths, to_local):
     for p in paths:
         if os.path.isdir(p):
             files += [os.path.join(d, f) for d, _, fs in os.walk(p) for f in fs if f.endswith(".gml") and "bldg" in f]
-        else:
+        elif os.path.isfile(p):
             files.append(p)
+        else:
+            sys.exit("Not found: %s\nGive the folder where you unpacked the PLATEAU CityGML files." % p)
     if not files:
         sys.exit("No *_bldg_*.gml files found.")
     local, out = lambda e: e.tag.rsplit("}", 1)[-1], []
@@ -240,14 +242,33 @@ def pads(buildings, half, taken=(), radius=9.0, count=4):
     return out
 
 
+def tls():
+    """Full certificate checks against the root certificates of Windows only.
+
+    By default Python also loads the intermediate certificates Windows has saved. An expired one there
+    is used in place of the valid one the server sends: "certificate has expired".
+    """
+    if sys.platform != "win32":
+        return ssl.create_default_context()
+    server = ssl.Purpose.SERVER_AUTH.oid
+    roots = {c for c, kind, trust in ssl.enum_certificates("ROOT") if kind == "x509_asn" and (trust is True or server in trust)}
+    return ssl.create_default_context(cadata=b"".join(roots))
+
+
 def overpass(o, to_local, wanted):
     ex, nx = to_local(o.lat + 1, o.lon + 1)
     box = "(%f,%f,%f,%f)" % (o.lat - o.half / nx, o.lon - o.half / ex, o.lat + o.half / nx, o.lon + o.half / ex)
     q = "[out:json][timeout:170];(%s);out geom;" % "".join(w + box + ";" for w in wanted)
     print("asking", OVERPASS, "(one request, this can take a minute or two)")
     r = urllib.request.Request(OVERPASS, urllib.parse.urlencode({"data": q}).encode(), {"User-Agent": "city-exporter/1.1"})
-    with urllib.request.urlopen(r, timeout=200) as f:
-        data = json.load(f)
+    try:
+        with urllib.request.urlopen(r, timeout=200, context=tls()) as f:
+            data = json.load(f)
+    except urllib.error.HTTPError as e:
+        busy = "The server is busy. Try again in a few minutes." if e.code in (429, 502, 503, 504) else "The server refused the request."
+        sys.exit("%s (HTTP %d %s)" % (busy, e.code, e.reason))
+    except (urllib.error.URLError, TimeoutError) as e:
+        sys.exit("Could not reach %s: %s" % (OVERPASS, getattr(e, "reason", e)))
     # Overpass reports a timeout or a full server in a remark, with whatever it had so far.
     if data.get("remark"):
         sys.exit("The Overpass server stopped early: %s\nTry again later or with a smaller --half." % data["remark"])
@@ -263,13 +284,13 @@ def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("source", choices=["osm", "plateau"])
     a.add_argument("files", nargs="*", help="PLATEAU: CityGML files or folders. OSM: a saved Overpass reply, or nothing to download")
-    a.add_argument("--lat", type=float, default=35.6896)
-    a.add_argument("--lon", type=float, default=139.6922)
+    a.add_argument("--lat", type=float, default=35.692274)
+    a.add_argument("--lon", type=float, default=139.728374)
     a.add_argument("--half", type=float, default=1500, help="half the side of the square, m")
     a.add_argument("--wind-half", type=float, default=600, help="half the side of the middle square whose wind is solved, m")
     a.add_argument("--roads", nargs="?", const="", metavar="SAVED", help="with plateau: roads and helipads from OSM, downloaded or from a saved reply")
-    a.add_argument("--name", default="Nishi-Shinjuku")
-    a.add_argument("--out", default=os.path.join(root, "FlightLabData", "city", "shinjuku.json"))
+    a.add_argument("--name", default="Ichigaya")
+    a.add_argument("--out", default=os.path.join(root, "FlightLabData", "city", "tokyo.json"))
     o = a.parse_args()
     to_local = frame(o.lat, o.lon)
     if o.source == "osm":
@@ -297,8 +318,8 @@ def main():
     lines = from_osm_lines(data, to_local, o.half)
     mapped = from_osm_pads(data, to_local, o.half, keep)
     v = mapped + pads(keep, o.wind_half, mapped)
-    # Missions go to a pad inside the solved wind first.
-    v.sort(key=lambda p: max(abs(p["x"]), abs(p["z"])) > 0.8 * o.wind_half)
+    # Missions go to the first pad: the one nearest the centre.
+    v.sort(key=lambda p: math.hypot(p["x"], p["z"]))
     city = dict(format="sora-city", name=o.name, source=source, originLat=o.lat, originLon=o.lon, halfSize=o.half, windHalf=min(o.wind_half, o.half),
                 buildings=[dict(name=b["name"], bottom=round(b["bottom"], 2), height=round(b["top"] - b["bottom"], 2), x=[round(p[0], 2) for p in b["ring"]], z=[round(p[1], 2) for p in b["ring"]]) for b in keep], vertiports=v, roads=lines)
     os.makedirs(os.path.dirname(os.path.abspath(o.out)), exist_ok=True)

@@ -166,15 +166,10 @@ namespace SoraFlightLab.Evtol
 
         static double WingOnlyLoading(AircraftModel m, double rho, double v, double alpha)
         {
-            var cl = new double[m.wing.strips.Count];
-            m.UniformFlow(v, alpha, 0, 90, rho, default, cl);
+            m.UniformFlow(v, alpha, 0, 90, rho);
             double worst = 0;
-            for (int i = 0; i < cl.Length; i++)
-            {
-                WingStrip s = m.wing.strips[i];
-                if (m.design.wings[s.surface].name != "Wing") continue;
-                worst = Math.Max(worst, 2 * m.wing.Circulation(i) / (v * s.chord) / s.foil.clMax);
-            }
+            for (int i = 0; i < m.wing.loading.Length; i++)
+                if (m.design.wings[m.wing.strips[i].surface].name == "Wing") worst = Math.Max(worst, m.wing.loading[i]);
             return worst;
         }
 
@@ -261,7 +256,7 @@ namespace SoraFlightLab.Evtol
             return electric < m.design.powertrain.MaxPowerW;
         }
 
-        /// Blade element and lattice loads of a design in trimmed hover or at its cruise speed, for
+        /// Blade element loads of a design in trimmed hover or at its cruise speed, for
         /// the force view. alpha is the body incidence in cruise, radians.
         public static LoadState Loads(AircraftModel m, AnalysisResult o, bool cruise, out double alpha, double altitude = 0)
         {

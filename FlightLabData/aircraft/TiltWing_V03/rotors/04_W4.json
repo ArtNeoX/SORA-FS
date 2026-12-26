@@ -1,0 +1,41 @@
+{
+    "name": "W4",
+    "x": 4.485686995796378,
+    "y": 0.9,
+    "z": 1.0,
+    "spin": -1,
+    "blades": 5,
+    "radius": 1.2461569183098885,
+    "rootCutout": 0.18,
+    "airfoil": "ROTOR12",
+    "stations": [
+        {
+            "r": 0.15,
+            "chord": 0.19171644897075208,
+            "twistDeg": 20.0
+        },
+        {
+            "r": 0.45,
+            "chord": 0.21088809386782729,
+            "twistDeg": 10.0
+        },
+        {
+            "r": 0.75,
+            "chord": 0.17254480407367685,
+            "twistDeg": 0.0
+        },
+        {
+            "r": 1.0,
+            "chord": 0.13420151427952646,
+            "twistDeg": -6.0
+        }
+    ],
+    "collectiveDeg": 10.0,
+    "variablePitch": true,
+    "maxRpm": 1408.3298613630734,
+    "cruiseRpm": 834.5658437707102,
+    "tiltDeg": 0.0,
+    "tilting": true,
+    "tiltMaxDeg": 95.0,
+    "tiltRateDegPerSec": 10.0
+}

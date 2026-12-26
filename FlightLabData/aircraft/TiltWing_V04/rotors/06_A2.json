@@ -1,0 +1,41 @@
+{
+    "name": "A2",
+    "x": 1.790084731953612,
+    "y": 1.3,
+    "z": -4.2,
+    "spin": 1,
+    "blades": 4,
+    "radius": 1.063276635078004,
+    "rootCutout": 0.18,
+    "airfoil": "ROTOR12",
+    "stations": [
+        {
+            "r": 0.15,
+            "chord": 0.18227599458480069,
+            "twistDeg": 9.0
+        },
+        {
+            "r": 0.45,
+            "chord": 0.20252888287200078,
+            "twistDeg": 4.5
+        },
+        {
+            "r": 0.75,
+            "chord": 0.16708632836940064,
+            "twistDeg": 0.0
+        },
+        {
+            "r": 1.0,
+            "chord": 0.13164377386680049,
+            "twistDeg": -3.0
+        }
+    ],
+    "collectiveDeg": 10.0,
+    "variablePitch": false,
+    "maxRpm": 2123.1539615599527,
+    "cruiseRpm": 888.7621234437011,
+    "tiltDeg": 0.0,
+    "tilting": false,
+    "tiltMaxDeg": 95.0,
+    "tiltRateDegPerSec": 15.0
+}

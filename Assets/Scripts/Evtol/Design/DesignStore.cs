@@ -12,7 +12,7 @@ namespace SoraFlightLab.Evtol
     ///   aircraft/&lt;id&gt;/results/           analysis.json, metrics.json, flights/*.csv + *.json
     ///   scenarios/*.json                 missions, wind, failures
     ///   study/*.json, *.csv              all designs and their comparison
-    ///   city/*.json                      exported buildings
+    ///   city/*.json, city/*/             exported buildings, in one file or in tiles
     public sealed class DesignStore
     {
         public readonly string root;
@@ -137,7 +137,29 @@ namespace SoraFlightLab.Evtol
 
         public StudyData LoadStudy(string id) { string p = Path.Combine(root, "study", CheckId(id) + ".json"); return File.Exists(p) ? Read<StudyData>(p) : null; }
 
-        /// The first exported city, or the synthetic district when there is none.
+        /// Changes when a city file is written, added or removed.
+        public long CityStamp()
+        {
+            string f = Path.Combine(root, "city"); long n = 0;
+            if (Directory.Exists(f)) foreach (string p in Directory.GetFiles(f, "*.json", SearchOption.AllDirectories)) n = unchecked(n * 31 + File.GetLastWriteTimeUtc(p).Ticks);
+            return n;
+        }
+
+        /// The tiled city in the newest city/*/index.json, unless a plain city file is newer still.
+        public CityTiles LoadCityTiles()
+        {
+            string f = Path.Combine(root, "city"), best = null; DateTime at = DateTime.MinValue; if (!Directory.Exists(f)) return null;
+            foreach (string d in Directory.GetDirectories(f))
+            {
+                string p = Path.Combine(d, "index.json"); if (d.EndsWith(".new") || d.EndsWith(".old") || !File.Exists(p)) continue;
+                if (File.GetLastWriteTimeUtc(p) > at) { best = d; at = File.GetLastWriteTimeUtc(p); }
+            }
+            if (best == null) return null; foreach (string p in Directory.GetFiles(f, "*.json")) if (File.GetLastWriteTimeUtc(p) > at) return null;
+            CityIndex i = Read<CityIndex>(Path.Combine(best, "index.json")); if (i.format != "sora-city-tiles" || i.vertiports.Count == 0) throw new FormatException(best + " has no landing pads or is not a tiled city."); return new CityTiles(i, best);
+        }
+
+        /// The first exported city, or the synthetic district when there is none. Missions use the first pad, so
+        /// the one nearest the place the city was exported for comes first.
         public CityData LoadCity()
         {
             string f = Path.Combine(root, "city");
@@ -147,6 +169,7 @@ namespace SoraFlightLab.Evtol
                     CityData c = Read<CityData>(p);
                     if (c.format != "sora-city") continue;
                     if (c.vertiports.Count == 0) AddVertiport(c);
+                    c.vertiports.Sort((a, b) => (a.x * a.x + a.z * a.z).CompareTo(b.x * b.x + b.z * b.z));
                     return c;
                 }
             return CityModel.Synthetic();

@@ -11,17 +11,17 @@
     "stations": [
         {
             "r": 0.15,
-            "chord": 0.21727091623339615,
+            "chord": 0.21727091623339618,
             "twistDeg": 9.0
         },
         {
             "r": 0.45,
-            "chord": 0.22671747780876118,
+            "chord": 0.2267174778087612,
             "twistDeg": 4.5
         },
         {
             "r": 0.75,
-            "chord": 0.18893123150730099,
+            "chord": 0.188931231507301,
             "twistDeg": 0.0
         },
         {
@@ -33,7 +33,7 @@
     "collectiveDeg": 9.0,
     "variablePitch": false,
     "maxRpm": 1566.7076196905089,
-    "cruiseRpm": 952.7276065685527,
+    "cruiseRpm": 952.7276065685528,
     "tiltDeg": 0.0,
     "tilting": false,
     "tiltMaxDeg": 95.0,

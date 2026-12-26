@@ -8,7 +8,7 @@ namespace SoraFlightLab.Lab
     /// The force view, switched with M on every page that shows the aircraft.
     public sealed partial class LabApp
     {
-        ForceView forces; bool forcesOn, cruiseLoads;
+        ForceView forces; RotorSound sound; bool forcesOn, cruiseLoads;
         sealed class DesignLoads { public LoadState state; public AircraftModel model; public int version; public bool cruise; }
         DesignLoads designLoads; Task<DesignLoads> loading;
         readonly VisualElement[] legends = new VisualElement[5];

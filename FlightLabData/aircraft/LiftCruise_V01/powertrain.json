@@ -9,42 +9,42 @@
     "motors": [
         {
             "rotor": "L1",
-            "maxPowerKw": 111.66394402490181,
+            "maxPowerKw": 111.6639440249018,
             "efficiency": 0.93
         },
         {
             "rotor": "L2",
-            "maxPowerKw": 111.66394402490181,
+            "maxPowerKw": 111.6639440249018,
             "efficiency": 0.93
         },
         {
             "rotor": "L3",
-            "maxPowerKw": 111.66394402490181,
+            "maxPowerKw": 111.6639440249018,
             "efficiency": 0.93
         },
         {
             "rotor": "L4",
-            "maxPowerKw": 111.66394402490181,
+            "maxPowerKw": 111.6639440249018,
             "efficiency": 0.93
         },
         {
             "rotor": "L5",
-            "maxPowerKw": 111.66394402490181,
+            "maxPowerKw": 111.6639440249018,
             "efficiency": 0.93
         },
         {
             "rotor": "L6",
-            "maxPowerKw": 111.66394402490181,
+            "maxPowerKw": 111.6639440249018,
             "efficiency": 0.93
         },
         {
             "rotor": "L7",
-            "maxPowerKw": 111.66394402490181,
+            "maxPowerKw": 111.6639440249018,
             "efficiency": 0.93
         },
         {
             "rotor": "L8",
-            "maxPowerKw": 111.66394402490181,
+            "maxPowerKw": 111.6639440249018,
             "efficiency": 0.93
         },
         {

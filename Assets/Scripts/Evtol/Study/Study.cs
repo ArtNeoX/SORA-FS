@@ -129,7 +129,7 @@ namespace SoraFlightLab.Evtol
             // Timing sweeps the transition: 35 to 95 % of the wing-borne speed.
             if (kind != FailureKind.None) sc.failures.Add(new FailureEvent { kind = kind, trigger = FailureTrigger.Transition, at = 0.35 + 0.60 * ((seed - 100) + 0.5) / spread });
             var env = new FlightEnvironment(sc.wind, sc.city ? city : null, sc.city ? field : null, seed, ground);
-            var s = new FlightSession(new AircraftModel(d, 6, 8), sc, env, CruiseSpeed(row), seed);
+            var s = new FlightSession(new AircraftModel(d, AircraftModel.FlightStations, 8), sc, env, CruiseSpeed(row), seed);
             s.RunToEnd();
             return s.result;
         }

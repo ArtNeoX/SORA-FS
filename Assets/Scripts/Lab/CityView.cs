@@ -10,16 +10,17 @@ namespace SoraFlightLab.Lab
     {
         public Material building, road, pad, slab, route, windMaterial;
         const float Block = 500; // buildings and roads are batched per block, so blocks out of view are culled
-        Transform city, marks, wind;
+        Transform city, marks, wind, streamed; CityStream stream;
+        public CityStream Stream => stream;
 
         /// Vertices with whatever the city and road shaders read.
-        sealed class Batch
+        public sealed class Batch
         {
-            public readonly List<Vector3> v = new List<Vector3>(); public readonly List<Vector4> uv = new List<Vector4>(); public readonly List<Vector2> end = new List<Vector2>(); public readonly List<Color> c = new List<Color>(); public readonly List<int> t = new List<int>();
+            public readonly List<Vector3> v = new List<Vector3>(), n = new List<Vector3>(); public readonly List<Vector4> uv = new List<Vector4>(); public readonly List<Vector2> end = new List<Vector2>(); public readonly List<Color32> c = new List<Color32>(); public readonly List<int> t = new List<int>();
             public Mesh Build(string name)
             {
-                var m = new Mesh { name = name, hideFlags = HideFlags.DontSave, indexFormat = v.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
-                m.SetVertices(v); m.SetUVs(0, uv); if (end.Count > 0) m.SetUVs(1, end); if (c.Count > 0) m.SetColors(c); m.SetTriangles(t, 0); if (c.Count > 0) m.RecalculateNormals(); m.RecalculateBounds(); return m;
+                var m = new Mesh { name = name, indexFormat = v.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+                m.SetVertices(v); if (n.Count > 0) m.SetNormals(n); m.SetUVs(0, uv); if (end.Count > 0) m.SetUVs(1, end); if (c.Count > 0) m.SetColors(c); m.SetTriangles(t, 0); m.UploadMeshData(true); return m;
             }
         }
 
@@ -30,7 +31,24 @@ namespace SoraFlightLab.Lab
 
         Transform Child(string n) { var g = new GameObject(n) { hideFlags = HideFlags.DontSave }; g.transform.SetParent(transform, false); return g.transform; }
 
-        void Awake() { city = Child("City"); marks = Child("Marks"); wind = Child("Wind"); }
+        void Awake() { city = Child("City"); marks = Child("Marks"); wind = Child("Wind"); streamed = Child("Tiles"); }
+
+        void OnDestroy() { stream?.Clear(); }
+
+        /// A tiled city around the origin, drawn as the camera moves; null for none.
+        public void Follow(CityTiles tiles, double lat, double lon, GroundGrid ground, LabWorld world, CityModel model)
+        {
+            stream?.Clear(); stream = tiles == null ? null : new CityStream(this, streamed, world, tiles, lat, lon, ground, model);
+        }
+
+        public void Look(Vector3 eye) => stream?.Follow(eye);
+
+        /// Buildings, and roads if there are any, as children of a parent. Returns the buildings.
+        public GameObject Draw(Transform parent, Batch houses, Batch roads = null)
+        {
+            if (roads != null && roads.v.Count > 0) Shapes.Part(parent, "Roads", roads.Build("Roads"), road).GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+            GameObject g = Shapes.Part(parent, "Buildings", houses.Build("Buildings"), building); if (roads == null) g.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off; return g;
+        }
 
         /// d must stand on the ground already (CityData.OnGround).
         public void Build(CityData d, GroundGrid ground)
@@ -43,25 +61,36 @@ namespace SoraFlightLab.Lab
             foreach (Vertiport v in d.vertiports) Pad(city, new Vector3((float)v.x, (float)v.y, (float)v.z), (float)v.radius);
         }
 
-        static void Extrude(Batch m, Building b)
+        /// Boxes of CityTiles.ReadSkyline.
+        public static void Boxes(Batch m, float[] q, TileFrame f, GroundGrid ground)
+        {
+            var b = new Building(); for (int k = 0; k < 4; k++) { b.x.Add(0); b.z.Add(0); }
+            for (int i = 0; i + 7 < q.Length; i += 8)
+            {
+                for (int k = 0; k < 4; k++) { float u = (k == 0 || k == 3 ? -1 : 1) * q[i + 2], w = (k < 2 ? -1 : 1) * q[i + 3]; Geo.Double3 p = f.At(q[i] + u * q[i + 4] - w * q[i + 5], q[i + 1] + u * q[i + 5] + w * q[i + 4]); b.x[k] = p.x; b.z[k] = p.z; }
+                b.bottom = q[i + 6]; b.height = q[i + 7] - q[i + 6]; b.Bounds(); b.Stand(ground); Extrude(m, b);
+            }
+        }
+
+        public static void Extrude(Batch m, Building b)
         {
             int seed = unchecked((int)(b.x[0] * 73856.093) ^ (int)(b.z[0] * 19349.663)); var rng = new System.Random(seed); float s = (float)rng.NextDouble();
             // Tokyo's towers and blocks: concrete, tile and paint between warm grey and off-white.
             float g = 0.42f + 0.36f * (float)rng.NextDouble(), warm = 0.06f * (float)(rng.NextDouble() - 0.35); var tint = new Color(g + warm, g + warm * 0.4f, g - warm * 0.6f, b.Top - b.bottom > 60 ? 0.45f + 0.55f * s : 0.59f * s);
             float y0 = (float)b.bottom, y1 = (float)b.Top, area = 0, along = 0; var p = new List<Vector2>(); for (int i = 0; i < b.x.Count; i++) p.Add(new Vector2((float)b.x[i], (float)b.z[i]));
             for (int i = 0, j = p.Count - 1; i < p.Count; j = i++) area += p[j].x * p[i].y - p[i].x * p[j].y; if (area > 0) p.Reverse();
-            void V(float x, float y, float z, float u, float h) { m.v.Add(new Vector3(x, y, z)); m.uv.Add(new Vector4(u, h)); m.c.Add(tint); }
+            Color32 paint = tint; Vector3 normal = Vector3.up; void V(float x, float y, float z, float u, float h) { m.v.Add(new Vector3(x, y, z)); m.n.Add(normal); m.uv.Add(new Vector4(u, h)); m.c.Add(paint); }
             for (int i = 0; i < p.Count; i++)
             {
-                Vector2 a = p[i], c = p[(i + 1) % p.Count]; float l = Vector2.Distance(a, c); int k = m.v.Count;
+                Vector2 a = p[i], c = p[(i + 1) % p.Count]; float l = Vector2.Distance(a, c); int k = m.v.Count; normal = l > 0 ? new Vector3((a.y - c.y) / l, 0, (c.x - a.x) / l) : Vector3.up;
                 V(a.x, y0, a.y, along, 0); V(c.x, y0, c.y, along + l, 0); V(c.x, y1, c.y, along + l, y1 - y0); V(a.x, y1, a.y, along, y1 - y0); along += l;
                 m.t.Add(k); m.t.Add(k + 1); m.t.Add(k + 2); m.t.Add(k); m.t.Add(k + 2); m.t.Add(k + 3);
             }
-            int roof = m.v.Count; foreach (Vector2 q in p) V(q.x, y1, q.y, 0, -1); foreach (int i in Shapes.Triangulate(p)) m.t.Add(roof + i);
+            normal = Vector3.up; int roof = m.v.Count; foreach (Vector2 q in p) V(q.x, y1, q.y, 0, -1); foreach (int i in Shapes.Triangulate(p)) m.t.Add(roof + i);
         }
 
         /// A strip draped on the ground, cut into pieces short enough to follow it.
-        static void Ribbon(Batch m, Road r, GroundGrid ground)
+        public static void Ribbon(Batch m, Road r, GroundGrid ground)
         {
             var p = new List<Vector2>();
             for (int i = 0; i + 1 < r.x.Count; i++)
@@ -109,7 +138,7 @@ namespace SoraFlightLab.Lab
             Shapes.Part(wind, "Wind", m.Build("Wind"), windMaterial).GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
         }
 
-        void Pad(Transform parent, Vector3 c, float r)
+        public void Pad(Transform parent, Vector3 c, float r)
         {
             // A slab whose skirt reaches into sloping ground, with the ring and the H on top.
             const int n = 48; var b = new MeshBuilder(); var m = new MeshBuilder(); Vector3 low = c + Vector3.down * 2, top = c + Vector3.up * 0.02f; c.y += 0.05f;

@@ -18,7 +18,7 @@ namespace SoraFlightLab.Lab
     [RequireComponent(typeof(UIDocument))]
     public sealed partial class LabApp : MonoBehaviour
     {
-        public StyleSheet style; public Camera view; public AircraftView aircraft; public CityView cityView; public LabWorld world; public Material forceMaterial;
+        public StyleSheet style; public Camera view; public AircraftView aircraft; public CityView cityView; public LabWorld world; public Material forceMaterial; public AudioClip rotorClip;
         [Tooltip("Empty: FlightLabData beside the project in the editor, the user's data folder in a build.")] public string dataFolder = "";
 
         public LabPage Page { get; private set; }
@@ -28,7 +28,7 @@ namespace SoraFlightLab.Lab
         public bool Busy => analysing != null || dirtyAt >= 0 || study != null;
 
         readonly Button[] tabs = new Button[5]; readonly VisualElement[] pages = new VisualElement[5];
-        VisualElement root, middle, clock; Label status, hour; Slider hours; Button forceButton; Vector3 orbit = new Vector3(35, 14, 17), focus; int dragPointer = -1;
+        VisualElement root, middle, clock; Label status, hour; Slider hours; Button forceButton; Vector3 orbit = new Vector3(35, 14, 17), area = new Vector3(35, 28, 500), focus; int dragPointer = -1;
         Task<AnalysisResult> analysing; float dirtyAt = -1; int version, analysedVersion;
         readonly CancellationTokenSource quit = new CancellationTokenSource();
 
@@ -36,17 +36,22 @@ namespace SoraFlightLab.Lab
 
         // ---- places -------------------------------------------------------------------------
 
-        /// Chofu Airfield, home of JAXA's flight research, for everything outside the city.
-        const double FieldLat = 35.6722, FieldLon = 139.5262;
+        /// Tokyo Heliport, for everything outside the city.
+        const double FieldLat = 35.635929, FieldLon = 139.839466;
+        /// Take-off for the Tokyo mission, in Toyosu. It lands in the city file's district.
+        const double StartLat = 35.650481, StartLon = 139.789756;
+        Geo.Double3 CityStart => LabWorld.Offset(StartLat, StartLon, cityFlat.originLat, cityFlat.originLon);
         readonly GroundGrid[] grounds = new GroundGrid[2]; int site = -1; Vector3 fieldPad;
         GroundGrid Ground => site < 0 ? null : grounds[site];
 
-        /// Moves the world to the airfield (0) or the city (1); each site's ground is sampled once.
+        /// Moves the world to the heliport (0) or the city (1); each site's ground is sampled once.
         void MoveTo(int s)
         {
             if (site == s) return; site = s; double lat = s == 0 ? FieldLat : cityFlat.originLat, lon = s == 0 ? FieldLon : cityFlat.originLon;
-            GroundGrid g = world.MoveTo(lat, lon, out bool found); if (!found) Say("No terrain data here. Run the terrain exporter to see the ground.", true);
-            if (grounds[s] == null) { grounds[s] = g; if (s == 0) grounds[0] = g.WithPad(0, 0, out _); else PlaceCity(); }
+            double half = 5250; if (s == 1) { Geo.Double3 far = CityStart; half = Math.Max(half, Math.Max(Math.Abs(far.x), Math.Abs(far.z)) + 1500); }
+            GroundGrid g = world.MoveTo(lat, lon, half, out bool found); if (!found) Say("No terrain data here. Run the terrain exporter to see the ground.", true);
+            if (grounds[s] == null) { grounds[s] = g; if (s == 0) grounds[0] = g.WithPad(0, 0, out _); }
+            PlaceCity(s, lat, lon);
             fieldPad = new Vector3(0, (float)grounds[0].At(0, 0), 0); ExposureController.Active?.SnapExposure();
         }
 
@@ -55,7 +60,7 @@ namespace SoraFlightLab.Lab
         void Start()
         {
             string folder = dataFolder != "" ? dataFolder : Application.isEditor ? Path.Combine(Path.GetDirectoryName(Application.dataPath), "FlightLabData") : Path.Combine(Application.persistentDataPath, "FlightLabData");
-            Application.runInBackground = true; Store = new DesignStore(folder); forces = new ForceView(aircraft.transform, forceMaterial);
+            Application.runInBackground = true; Store = new DesignStore(folder); forces = new ForceView(aircraft.transform, forceMaterial); sound = new RotorSound(aircraft.gameObject, rotorClip);
             if (Store.DesignIds().Count == 0) foreach (Configuration c in Enum.GetValues(typeof(Configuration))) Store.Save(DesignLibrary.Create(c));
 
             root = GetComponent<UIDocument>().rootVisualElement; root.Clear(); if (style != null) root.styleSheets.Add(style); root.AddToClassList("root");
@@ -102,7 +107,7 @@ namespace SoraFlightLab.Lab
         {
             Page = p; for (int i = 0; i < 5; i++) { Ui.Show(pages[i], i == (int)p); tabs[i].EnableInClassList("on", i == (int)p); }
             middle = pages[(int)p].Q("view"); view.enabled = middle != null; Ui.Show(clock, middle != null); Ui.Show(forceButton, middle != null); forces.Hide();
-            MoveTo(p == LabPage.Tokyo ? 1 : 0); cityView.ShowCity(p == LabPage.Tokyo);
+            if (p == LabPage.Tokyo) FreshCity(); MoveTo(p == LabPage.Tokyo ? 1 : 0); cityView.ShowCity(p == LabPage.Tokyo && tiles == null);
             if (Flying) EnterFlight(p == LabPage.Tokyo); else { cityView.ShowWind(null, 0, 0); if (Current != null) Park(); }
             if (p == LabPage.Select) RefreshSelect();
         }
@@ -140,8 +145,9 @@ namespace SoraFlightLab.Lab
                 }
             }
             if (Keyboard.current != null && Keyboard.current.mKey.wasPressedThisFrame && !Typing && middle != null) ShowForces(!forcesOn);
-            if (Flying) UpdateFlight(); else aircraft.Animate(null, Time.deltaTime, designTilt);
-            UpdateStudy(); UpdateDesigner(); UpdateClock(); MoveCamera(); if (middle != null) DrawForces();
+            if (Flying) UpdateFlight(); else aircraft.Animate(null, null, Time.deltaTime, designTilt);
+            UpdateSound();
+            UpdateStudy(); UpdateDesigner(); UpdateClock(); MoveCamera(); cityView.Look(view.transform.position); if (middle != null) DrawForces();
         }
 
         bool Typing => root.focusController?.focusedElement is VisualElement e && (e is TextField || e.GetFirstAncestorOfType<TextField>() != null);
@@ -157,11 +163,15 @@ namespace SoraFlightLab.Lab
         {
             VisualElement m = Ui.Box(parent, "middle"); m.name = "view";
             m.RegisterCallback<PointerDownEvent>(e => { if (e.target != m) return; dragPointer = e.pointerId; m.CapturePointer(e.pointerId); m.focusable = true; m.Focus(); });
-            m.RegisterCallback<PointerMoveEvent>(e => { if (dragPointer != e.pointerId || !m.HasPointerCapture(e.pointerId)) return; orbit.x += e.deltaPosition.x * 0.3f; orbit.y = Mathf.Clamp(orbit.y + e.deltaPosition.y * 0.3f, -10, 89); });
+            m.RegisterCallback<PointerMoveEvent>(e => { if (dragPointer != e.pointerId || !m.HasPointerCapture(e.pointerId)) return; Orbit.x += e.deltaPosition.x * 0.3f; Orbit.y = Mathf.Clamp(Orbit.y + e.deltaPosition.y * 0.3f, -10, 89); });
             m.RegisterCallback<PointerUpEvent>(e => { if (m.HasPointerCapture(e.pointerId)) m.ReleasePointer(e.pointerId); dragPointer = -1; });
-            m.RegisterCallback<WheelEvent>(e => orbit.z = Mathf.Clamp(orbit.z * Mathf.Exp(Mathf.Clamp(e.delta.y, -5, 5) * 0.06f), 5, 2500));
+            m.RegisterCallback<WheelEvent>(e => Orbit.z = Mathf.Clamp(Orbit.z * Mathf.Exp(Mathf.Clamp(e.delta.y, -5, 5) * 0.06f), 5, 2500));
             return m;
         }
+
+        /// The landing area has a view of its own, so the distance to the aircraft is kept.
+        bool AreaView => Flying && cameraMode == 3;
+        ref Vector3 Orbit { get { if (AreaView) return ref area; return ref orbit; } }
 
         public void SetOrbit(float yaw, float pitch, float distance) => orbit = new Vector3(yaw, pitch, distance);
 
@@ -177,8 +187,8 @@ namespace SoraFlightLab.Lab
                 eye = scenario.pad.ToVector3() + new Vector3(30, 14, -30); if (focus != eye) view.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(focus - eye) * Quaternion.Euler(-Mathf.Atan(cy) * Mathf.Rad2Deg, -Mathf.Atan(cx) * Mathf.Rad2Deg, 0)); return;
             }
             // Orbit is measured from the nose; the chase view turns with the heading and starts behind.
-            Quaternion q = Quaternion.Euler(orbit.y, Flying && cameraMode == 0 ? aircraft.transform.eulerAngles.y + orbit.x - 35 : orbit.x + 180, 0);
-            eye = focus - q * new Vector3(cx, -cy, 1) * orbit.z; float floor = (float)(Ground?.At(eye.x, eye.z) ?? 0) + 0.5f; if (eye.y < floor) eye.y = floor; view.transform.SetPositionAndRotation(eye, q);
+            Vector3 o = Orbit, at = AreaView ? scenario.pad.ToVector3() : focus; Quaternion q = Quaternion.Euler(o.y, Flying && cameraMode == 0 ? aircraft.transform.eulerAngles.y + o.x - 35 : o.x + 180, 0);
+            eye = at - q * new Vector3(cx, -cy, 1) * o.z; float floor = (float)(Ground?.At(eye.x, eye.z) ?? 0) + 0.5f; if (eye.y < floor) eye.y = floor; view.transform.SetPositionAndRotation(eye, q);
         }
     }
 }

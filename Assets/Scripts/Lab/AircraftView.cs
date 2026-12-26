@@ -10,13 +10,16 @@ namespace SoraFlightLab.Lab
         public Material body, wing, control, rotor, disc, failed;
         sealed class RotorPart { public Transform pivot, blades; public Renderer disc; public RotorDef def; public float angle; }
         sealed class WingPart { public Transform pivot; }
+        /// An aileron, elevator or rudder on its hinge. A positive deflection adds lift.
+        sealed class Flap { public Transform part; public Vector3 hinge; public string control; public int side; }
+        readonly List<Flap> flaps = new List<Flap>();
         readonly List<RotorPart> rotors = new List<RotorPart>(); readonly List<WingPart> tilting = new List<WingPart>();
 
         static Vector3 V(double x, double y, double z) => new Vector3((float)x, (float)y, (float)z);
 
         public void Build(AircraftDesign d)
         {
-            Shapes.Clear(transform); rotors.Clear(); tilting.Clear();
+            Shapes.Clear(transform); rotors.Clear(); tilting.Clear(); flaps.Clear();
             Fuselage(d); foreach (WingSurface w in d.wings) Wing(w);
             var booms = new MeshBuilder();
             foreach (RotorDef r in d.rotors) { Rotor(r); Boom(d, r, booms); }
@@ -29,24 +32,45 @@ namespace SoraFlightLab.Lab
             Shapes.Part(transform, "Structure", booms.Build("Structure"), control);
         }
 
+        /// A smooth curve through the design's stations. It never swells past them, so the drawn body stays the
+        /// one the mass and drag are worked out from.
         void Fuselage(AircraftDesign d)
         {
-            const int n = 20; var m = new MeshBuilder(); List<FuselageStation> s = d.fuselage.stations;
-            Vector3 P(FuselageStation q, int i) { float a = 2 * Mathf.PI * i / n; return new Vector3((float)q.width / 2 * Mathf.Cos(a), (float)(q.yOffset + q.height / 2 * Mathf.Sin(a)), (float)q.z); }
-            for (int k = 0; k + 1 < s.Count; k++) for (int i = 0; i < n; i++) m.Quad(P(s[k], i), P(s[k], i + 1), P(s[k + 1], i + 1), P(s[k + 1], i));
-            for (int i = 0; i < n; i++)
-            {
-                FuselageStation a = s[0], b = s[s.Count - 1];
-                m.Tri(V(0, a.yOffset, a.z), P(a, i + 1), P(a, i)); m.Tri(V(0, b.yOffset, b.z), P(b, i), P(b, i + 1));
-            }
+            const int sides = 32, cuts = 5; List<FuselageStation> s = d.fuselage.stations; int last = s.Count - 1; var rings = new List<Vector3[]>();
+            var z = new float[s.Count]; float[] w = new float[s.Count], h = new float[s.Count], y = new float[s.Count];
+            for (int k = 0; k <= last; k++) { z[k] = (float)s[k].z; w[k] = (float)s[k].width; h[k] = (float)s[k].height; y[k] = (float)s[k].yOffset; }
+            float[] dw = Slopes(z, w), dh = Slopes(z, h), dy = Slopes(z, y);
+            for (int k = 0; k < last; k++)
+                for (int c = k == 0 ? 0 : 1; c <= cuts; c++)
+                {
+                    float q = (float)c / cuts, a = Curve(z, w, dw, k, q) / 2, b = Curve(z, h, dh, k, q) / 2, mid = Curve(z, y, dy, k, q), at = Mathf.Lerp(z[k], z[k + 1], q); var ring = new Vector3[sides];
+                    for (int i = 0; i < sides; i++) { float p = 2 * Mathf.PI * i / sides; ring[i] = new Vector3(a * Mathf.Cos(p), mid + b * Mathf.Sin(p), at); }
+                    rings.Add(ring);
+                }
+            var m = new MeshBuilder(); m.Loft(rings); Vector3[] tail = rings[0], nose = rings[rings.Count - 1];
+            for (int i = 0; i < sides; i++) { int e = (i + 1) % sides; m.Tri(new Vector3(0, y[0], z[0]), tail[e], tail[i]); m.Tri(new Vector3(0, y[last], z[last]), nose[i], nose[e]); }
             Shapes.Part(transform, "Fuselage", m.Build("Fuselage"), body);
+        }
+
+        /// Slopes of a monotone cubic (Fritsch and Butland): zero at a peak, so there is no overshoot.
+        static float[] Slopes(float[] x, float[] f)
+        {
+            int n = x.Length; var g = new float[n]; float D(int i) => (f[i + 1] - f[i]) / (x[i + 1] - x[i]);
+            g[0] = D(0); g[n - 1] = D(n - 2);
+            for (int i = 1; i < n - 1; i++) { float a = D(i - 1), b = D(i), u = x[i] - x[i - 1], v = x[i + 1] - x[i]; g[i] = a * b <= 0 ? 0 : 3 * (u + v) / ((2 * v + u) / a + (v + 2 * u) / b); }
+            return g;
+        }
+
+        static float Curve(float[] x, float[] f, float[] g, int i, float t)
+        {
+            float w = x[i + 1] - x[i], u = t * t, c = u * t; return (2 * c - 3 * u + 1) * f[i] + (c - 2 * u + t) * w * g[i] + (3 * u - 2 * c) * f[i + 1] + (c - u) * w * g[i + 1];
         }
 
         void Wing(WingSurface w)
         {
             var pivot = new GameObject(w.name) { hideFlags = HideFlags.DontSave }.transform; pivot.SetParent(transform, false); pivot.localPosition = V(w.x, w.y, w.z);
             if (w.tilts) tilting.Add(new WingPart { pivot = pivot });
-            var skin = new MeshBuilder(); var flap = new MeshBuilder(); bool hasFlap = false;
+            var skin = new MeshBuilder();
             foreach (int side in w.mirrored && !w.vertical ? new[] { -1, 1 } : new[] { 1 })
             {
                 Vector3 root = Vector3.zero;
@@ -57,12 +81,21 @@ namespace SoraFlightLab.Lab
                     Vector3 thick = w.vertical ? Vector3.right : Vector3.up;
                     float cut = p.control != "" ? 1 - (float)p.flapChord : 1;
                     Section(skin, root, tip, p, w, thick, t, 0, cut);
-                    if (cut < 1) { Section(flap, root, tip, p, w, thick, t, cut, 1); hasFlap = true; }
+                    if (cut < 1) Hinged(pivot, root, tip, p, w, thick, t, cut, side);
                     root = tip;
                 }
             }
             Shapes.Part(pivot, "Skin", skin.Build(w.name), wing);
-            if (hasFlap) Shapes.Part(pivot, "Control", flap.Build(w.name + " control"), control);
+        }
+
+        void Hinged(Transform pivot, Vector3 root, Vector3 tip, WingPanel p, WingSurface w, Vector3 thick, float t, float cut, int side)
+        {
+            Vector3 On(Vector3 q, double chord, double twist, float x) { float an = (float)(twist + w.incidenceDeg) * Mathf.Deg2Rad; return q + (Vector3.forward * Mathf.Cos(an) + thick * Mathf.Sin(an)) * ((0.25f - x) * (float)chord); }
+            Vector3 a = On(root, p.rootChord, p.twistRootDeg, cut), b = On(tip, p.tipChord, p.twistTipDeg, cut), hinge = (b - a).normalized, lift = w.vertical ? Vector3.left : Vector3.up;
+            // Turning by a positive angle must carry the trailing edge away from the lift.
+            if (Vector3.Dot(Vector3.Cross(hinge, Vector3.back), lift) > 0) hinge = -hinge;
+            var m = new MeshBuilder(); Section(m, root - a, tip - a, p, w, thick, t, cut, 1);
+            Transform part = Shapes.Part(pivot, p.control, m.Build(w.name + " " + p.control), control).transform; part.localPosition = a; flaps.Add(new Flap { part = part, hinge = hinge, control = p.control, side = w.vertical ? 0 : side });
         }
 
         static void Section(MeshBuilder m, Vector3 a, Vector3 b, WingPanel p, WingSurface w, Vector3 up, float t, float from, float to)
@@ -130,19 +163,23 @@ namespace SoraFlightLab.Lab
 
         static void Tilt(RotorPart p, float deg) => p.pivot.localRotation = Quaternion.AngleAxis(deg, Vector3.right);
 
-        /// Live state from a simulation, or a slow idle spin when sim is null.
-        public void Animate(FlightModel sim, float dt, float tilt)
+        /// Live state from a simulation, or recorded loads in a replay, or a slow idle spin when both are null.
+        public void Animate(FlightModel sim, LoadState replay, float dt, float tilt)
         {
             for (int i = 0; i < rotors.Count; i++)
             {
-                RotorPart p = rotors[i]; float w = sim != null ? (float)sim.omega[i] : 2.5f;
+                RotorPart p = rotors[i]; float w = sim != null ? (float)sim.omega[i] : replay != null ? replay.omega[i] : 2.5f;
                 // Slowed down so the blades do not alias on screen.
                 p.angle += Mathf.Min(w, 28) * dt * Mathf.Rad2Deg * p.def.spin; p.blades.localRotation = Quaternion.AngleAxis(-p.angle, Vector3.up);
                 bool dead = sim != null && sim.motorFailed[i];
-                p.disc.enabled = sim == null || w > 8 || dead; p.disc.sharedMaterial = dead ? failed : disc;
+                p.disc.enabled = sim == null && replay == null || w > 8 || dead; p.disc.sharedMaterial = dead ? failed : disc;
                 Tilt(p, p.def.tilting ? sim != null ? (float)sim.tilt[i] : tilt : (float)p.def.tiltDeg);
             }
             foreach (WingPart w in tilting) w.pivot.localRotation = Quaternion.AngleAxis(-(90 - (sim != null ? (float)sim.WingTilt() : tilt)), Vector3.right);
+
+            float aileron = sim != null ? (float)sim.aileron : replay?.aileron ?? 0, elevator = sim != null ? (float)sim.elevator : replay?.elevator ?? 0, rudder = sim != null ? (float)sim.rudder : replay?.rudder ?? 0;
+            // The same signs as AircraftModel.SetControls: roll right raises the right aileron.
+            foreach (Flap f in flaps) f.part.localRotation = Quaternion.AngleAxis(Mathf.Rad2Deg * (f.control == "aileron" ? -f.side * aileron : f.control == "elevator" ? elevator : f.control == "rudder" ? rudder : 0), f.hinge);
         }
     }
 }

@@ -1,0 +1,41 @@
+{
+    "name": "W2",
+    "x": -2.0533324866526727,
+    "y": 0.9,
+    "z": 1.0,
+    "spin": -1,
+    "blades": 5,
+    "radius": 1.3164377386680049,
+    "rootCutout": 0.18,
+    "airfoil": "ROTOR12",
+    "stations": [
+        {
+            "r": 0.15,
+            "chord": 0.20252888287200078,
+            "twistDeg": 20.0
+        },
+        {
+            "r": 0.45,
+            "chord": 0.22278177115920085,
+            "twistDeg": 10.0
+        },
+        {
+            "r": 0.75,
+            "chord": 0.18227599458480069,
+            "twistDeg": 0.0
+        },
+        {
+            "r": 1.0,
+            "chord": 0.14177021801040055,
+            "twistDeg": -6.0
+        }
+    ],
+    "collectiveDeg": 10.0,
+    "variablePitch": true,
+    "maxRpm": 1333.1431851655516,
+    "cruiseRpm": 790.010776394401,
+    "tiltDeg": 0.0,
+    "tilting": true,
+    "tiltMaxDeg": 95.0,
+    "tiltRateDegPerSec": 10.0
+}

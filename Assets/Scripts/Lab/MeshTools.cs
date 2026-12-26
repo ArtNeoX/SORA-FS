@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 
 namespace SoraFlightLab.Lab
 {
-    /// Collects flat-shaded triangles; the lab draws plain geometry on purpose.
+    /// Collects triangles, flat shaded unless they come from Loft; the lab draws plain geometry on purpose.
     public sealed class MeshBuilder
     {
         readonly List<Vector3> v = new List<Vector3>(); readonly List<int> t = new List<int>();
@@ -23,6 +23,14 @@ namespace SoraFlightLab.Lab
                 Vector3 u = (x * Mathf.Cos(p) + y * Mathf.Sin(p)) * r, w = (x * Mathf.Cos(q) + y * Mathf.Sin(q)) * r;
                 Quad(a + u, b + u, b + w, a + w); Tri(a, a + u, a + w); Tri(b, b + w, b + u);
             }
+        }
+
+        /// A smooth skin through closed rings of equal length. The rings share their vertices, so the normals blend.
+        public void Loft(List<Vector3[]> rings)
+        {
+            int first = v.Count, n = rings[0].Length; foreach (Vector3[] r in rings) v.AddRange(r);
+            for (int k = 0; k + 1 < rings.Count; k++)
+                for (int i = 0; i < n; i++) { int a = first + k * n + i, b = first + k * n + (i + 1) % n; t.Add(a); t.Add(b); t.Add(b + n); t.Add(a); t.Add(b + n); t.Add(a + n); }
         }
 
         public Mesh Build(string name)

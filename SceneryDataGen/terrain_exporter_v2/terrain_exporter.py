@@ -44,6 +44,7 @@ import zipfile
 from collections import OrderedDict
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass, field, fields
+from xml.sax.saxutils import escape
 
 import numpy as np
 
@@ -54,7 +55,7 @@ try:
     import shapely
     from PIL import Image
     from pyproj import Transformer
-    from rasterio.features import rasterize
+    from rasterio.features import rasterize, sieve
     from rasterio.transform import from_origin
     from rasterio.warp import Resampling, reproject, transform_bounds
     from shapely.geometry import box, shape
@@ -66,6 +67,7 @@ except ImportError as e:  # pragma: no cover
 
 # GDAL can read .osm.pbf; Fiona just doesn't list it by default.
 fiona.supported_drivers.setdefault("OSM", "r")
+fiona.supported_drivers.setdefault("OGR_VRT", "r")
 
 FORMAT_VERSION = 2
 WGS84 = "EPSG:4326"
@@ -190,6 +192,12 @@ class Settings:
     dem_resampling: str = "auto"
     landcover_files: list = field(default_factory=list)
     landcover_resampling: str = "mode"
+    # Near mapped water (OSM or the coastline), land cover's own water is a blurred copy of it:
+    # within this distance of it, metres, such cells take the class of the land beside them.
+    water_fringe_m: float = 0.0
+    # Land cover's water in patches smaller than this, hectares, is dropped unless it is mapped:
+    # among towers it is mostly their shadows.
+    water_min_ha: float = 0.0
     landcover_nodata: int = 0
     land_polygons: str = ""
     osm_file: str = ""
@@ -363,8 +371,8 @@ def validate(s: Settings, need_output=True, need_dem=True) -> list[str]:
         errs.append("Region: longitudes must be within -180..180 and latitudes within -90..90.")
     if not 2 <= int(s.height_per_deg) <= 3600:
         errs.append("Height samples per degree must be 2..3600.")
-    if not 2 <= int(s.class_per_deg) <= 12000:
-        errs.append("Land-class cells per degree must be 2..12000.")
+    if not 2 <= int(s.class_per_deg) <= 28800:
+        errs.append("Land-class cells per degree must be 2..28800.")
     if s.height_max <= s.height_min:
         errs.append("Height max must be greater than height min.")
     for name, val in (("DEM", s.dem_resampling), ("Land-cover", s.landcover_resampling)):
@@ -784,9 +792,27 @@ def _reprojector(src_crs, dst_crs):
     return fn
 
 
-def _read_polys(path, layer, clip_box, log, per_feature=None):
-    """Yield (geom in lon/lat, props) for polygons intersecting clip_box (lon/lat)."""
+# Tags GDAL's OSM reader gives a column of their own; the others are inside other_tags.
+OSM_COLUMNS = {"name", "type", "aeroway", "amenity", "admin_level", "barrier", "boundary", "building",
+               "craft", "geological", "historic", "land_area", "landuse", "leisure", "man_made",
+               "military", "natural", "office", "place", "shop", "sport", "tourism"}
+
+
+def _read_polys(path, layer, clip_box, log, per_feature=None, tags=()):
+    """Yield (geom in lon/lat, props) for polygons intersecting clip_box (lon/lat). With `tags`,
+    a .osm.pbf gives only polygons that carry one of them."""
     kw = {"layer": layer} if layer else {}
+    if path.lower().endswith(".pbf"):
+        # Read directly, a large .osm.pbf ends early without an error, because features of its
+        # other layers pile up unread. A query tells GDAL that only this layer is wanted.
+        layer = layer or "multipolygons"
+        kw = {"layer": layer, "encoding": "utf-8"}
+        path = ('<OGRVRTDataSource><OGRVRTLayer name="{0}"><SrcDataSource>{1}</SrcDataSource>'
+                "<SrcSQL>SELECT * FROM {0}{2}</SrcSQL></OGRVRTLayer></OGRVRTDataSource>").format(
+                    layer, escape(os.path.abspath(path)),
+                    escape(" WHERE " + " OR ".join(
+                        f"{t} IS NOT NULL" if t in OSM_COLUMNS else f"other_tags LIKE '%\"{t}\"=>%'"
+                        for t in sorted(tags))) if tags else "")
     with fiona.open(path, **kw) as src:
         src_crs = src.crs_wkt or WGS84
         bb = transform_bounds(WGS84, src_crs, *clip_box.bounds, densify_pts=21)
@@ -871,7 +897,8 @@ def prepare_vectors(s: Settings, tiles, cache_path: str, log) -> None:
                 return True
             return any(props.get(k) for k in keys)
 
-        for g, props in _read_polys(s.osm_file, s.osm_layer or None, clip_box, log, keep):
+        for g, props in _read_polys(s.osm_file, s.osm_layer or None, clip_box, log, keep,
+                                    {r.conds[0][0] for r in rules}):
             tags = feature_tags(props)
             for i, r in enumerate(rules):
                 if rule_matches(r, tags):
@@ -1027,6 +1054,46 @@ class Exporter:
                                transform, tile_box)
         return land
 
+    def _trim_water(self, cls, land, m, lat, transform, tile_box):
+        """Gives land cover's water around mapped water the class of the nearest land."""
+        def grow(a):
+            b = a.copy()
+            b[1:] |= a[:-1]
+            b[:-1] |= a[1:]
+            b[:, 1:] |= a[:, :-1]
+            b[:, :-1] |= a[:, 1:]
+            return b
+
+        wet = cls == self.s.water_class
+        mapped = ~land
+        for rule, geoms, tree in zip(self.rules, self.rule_geoms, self.rule_trees):
+            if rule.cls == self.s.water_class:
+                mapped |= self._burn(geoms, tree, (m, m), transform, tile_box)
+        cell = 111320.0 / m
+        cell_ew = cell * math.cos(math.radians(lat + 0.5))
+        near = np.zeros_like(wet)
+        if self.s.water_fringe_m > 0:
+            near = mapped
+            for _ in range(max(1, math.ceil(self.s.water_fringe_m / cell_ew))):
+                near = grow(near)
+        todo = wet & near & ~mapped
+        if self.s.water_min_ha > 0:
+            size = int(self.s.water_min_ha * 1e4 / (cell * cell_ew))
+            if size > 1:
+                todo |= wet & ~mapped & (sieve((wet | mapped).astype(np.uint8), size) == 0)
+        # Land spreads into these cells from their outer side, one cell a round. What it cannot
+        # reach is part of a larger unmapped water and stays.
+        for _ in range(40):
+            if not todo.any():
+                break
+            for dst, src in (((slice(1, None), slice(None)), (slice(None, -1), slice(None))),
+                             ((slice(None, -1), slice(None)), (slice(1, None), slice(None))),
+                             ((slice(None), slice(1, None)), (slice(None), slice(None, -1))),
+                             ((slice(None), slice(None, -1)), (slice(None), slice(1, None)))):
+                take = todo[dst] & (cls[src] != self.s.water_class)
+                cls[dst][take] = cls[src][take]
+                todo[dst] &= ~take
+
     # -- main --------------------------------------------------------------
     def export_tile(self, lat: int, lon: int) -> dict:
         s = self.s
@@ -1076,8 +1143,12 @@ class Exporter:
                                         from_origin(lon, top, cd, cd),
                                         RESAMPLING.get(s.landcover_resampling, Resampling.mode),
                                         self.lc_dtype, nd, continuous=False)
-            cls = self.lut[np.clip(raw.astype(np.int64), 0, 65535)].astype(np.uint8)
-            cls[raw == nd] = s.default_class
+            cls = np.empty((m, m), np.uint8)
+            for r0 in range(0, m, 1024):        # in strips: the lookup needs 8 bytes a cell
+                part = raw[r0:r0 + 1024]
+                cls[r0:r0 + 1024] = self.lut[np.clip(part.astype(np.int64), 0, 65535)]
+                cls[r0:r0 + 1024][part == nd] = s.default_class
+            del raw
         else:
             cls = np.full((m, m), s.default_class, np.uint8)
 
@@ -1091,6 +1162,8 @@ class Exporter:
             cls[slope[vrow, vcol] > s.slope_rock_deg] = s.rock_class
 
         land_c = self._land_mask((m, m), c_tr, tile_box, above0[vrow, vcol])
+        if s.water_fringe_m > 0 or s.water_min_ha > 0:
+            self._trim_water(cls, land_c, m, lat, c_tr, tile_box)
         cls[~land_c] = s.water_class
         for rule, geoms, tree in zip(self.rules, self.rule_geoms, self.rule_trees):
             mask = self._burn(geoms, tree, (m, m), c_tr, tile_box)
@@ -1120,6 +1193,8 @@ class Exporter:
         }
 
     def _preview(self, h, cls, vrow, vcol, lat, path):
+        k = max(1, len(cls) // 3600)    # the picture is 1024 wide at most
+        cls, vrow, vcol = cls[::k, ::k], vrow[::k], vcol[:, ::k]
         gx, gy = metric_gradient(h, lat + 1, 1.0 / self.s.height_per_deg)
         # simple hillshade, light from north-west
         az, alt = math.radians(315), math.radians(45)

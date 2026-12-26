@@ -3,13 +3,13 @@ using SoraFlightLab.Geo;
 
 namespace SoraFlightLab.Evtol
 {
-    /// The aerodynamic state behind the force view: what the vortex lattice left on every strip and
+    /// The aerodynamic state behind the force view: what the blade elements of the wings carry and
     /// what is needed to work out the blade element loads of any blade at any azimuth.
     public sealed class LoadState
     {
         public readonly float[] omega, collective, inflow, tilt, thrust; public readonly Double3[] hub; // hub velocity through the air, body axes
         public readonly Double3[] lift, drag;  // N per strip, body axes
-        public Double3 fuselage;
+        public Double3 fuselage; public float aileron, elevator, rudder; // rad
         public double wingTilt, rho = 1.225, sound = 340;
 
         public LoadState(int rotors, int strips)

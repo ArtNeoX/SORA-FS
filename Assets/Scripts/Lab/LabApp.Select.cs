@@ -85,7 +85,7 @@ namespace SoraFlightLab.Lab
             if (study != null) throw new ArgumentException("A study is already running."); foreach (AircraftDesign d in designs) { List<string> e = d.Validate(); if (e.Count > 0) throw new ArgumentException(d.name + ": " + e[0]); }
             if (mergeRows) Store.Save(designs[0]);
             merge = mergeRows; studyCancel = new CancellationTokenSource(); CancellationToken cancel = studyCancel.Token; pending = new List<StudyRow>(); pendingAnalysis = new List<AnalysisResult>(); List<StudyRow> rows = pending; List<AnalysisResult> results = pendingAnalysis;
-            var plan = new BatchPlan(); double from = studyFrom; NeedCity(); CityModel c = city, flat = flatModel; Scenario sc = Scenario.Rooftop(cityData, 0, from, 0, grounds[1]); GroundGrid ground = sc.PlacePads(grounds[1]); studyScenario = sc; studyDone = 0; studyTotal = designs.Count; studyStage = "Analysing";
+            var plan = new BatchPlan(); double from = studyFrom; NeedCity(); CityModel c = cities[1], flat = flatModel; Scenario sc = Scenario.Rooftop(cities[1], 0, from, 0, grounds[1], CityStart); GroundGrid ground = sc.PlacePads(grounds[1]); studyScenario = sc; studyDone = 0; studyTotal = designs.Count; studyStage = "Analysing";
             study = Task.Run(() =>
             {
                 var a = new AnalysisResult[designs.Count];

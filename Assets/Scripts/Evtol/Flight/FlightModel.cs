@@ -12,7 +12,7 @@ namespace SoraFlightLab.Evtol
     }
 
     /// Six degree of freedom flight dynamics of one design at a fixed step. Loads come from the same
-    /// blade element and lattice code as the analysis, with the wind sampled at every rotor hub
+    /// blade element code as the analysis, with the wind sampled at every rotor hub
     /// and every wing strip. Local frame: x east, y up, z north, flat ground at y = 0.
     /// It has no Unity objects in it, so batch runs use it on worker threads.
     public sealed class FlightModel
@@ -34,6 +34,7 @@ namespace SoraFlightLab.Evtol
         public Double3 acceleration;              // world, gravity included
         public Double3 airVelocity;               // body velocity through the air at the CG
         public double airspeed, totalPower, wingLoading;
+        public double aileron, elevator, rudder;  // rad, as flown in the last step
         public bool onGround, crashed; public string crashReason = "";
         public double touchdownSpeed;
         readonly Double3[] stripWind, gear;
@@ -132,13 +133,13 @@ namespace SoraFlightLab.Evtol
                 for (int i = 0; i < stripWind.Length; i++)
                 {
                     WingStrip s = model.wing.strips[i];
-                    Double3 arm = VortexLattice.StripPosition(s, tw) - model.mass.cg;
+                    Double3 arm = WingBet.StripPosition(s, tw) - model.mass.cg;
                     if ((step + i) % 2 == 0 || step == 0) stripWind[i] = env.Wind(position + attitude.Rotate(arm), time);
                     Double3 air = inv.Rotate(stripWind[i]) - vb - Double3.Cross(rate, arm);
                     if (s.tilts) air -= Slipstream(s);
                     model.stripAir[i] = air;
                 }
-                model.SetControls(c.aileron, c.elevator, c.rudder);
+                aileron = c.aileron; elevator = c.elevator; rudder = c.rudder; model.SetControls(aileron, elevator, rudder);
                 w = model.wing.Evaluate(model.stripAir, model.delta, tw, rho, model.mass.cg);
             }
             bool parked = true;
@@ -170,7 +171,7 @@ namespace SoraFlightLab.Evtol
         /// Everything the force view needs, copied so a replay can show it later.
         public LoadState Loads()
         {
-            var s = new LoadState(omega.Length, stripWind.Length) { rho = rho, sound = sound, fuselage = fuselageForce, wingTilt = model.tiltWing ? (90 - WingTilt()) * Num.Deg : 0 };
+            var s = new LoadState(omega.Length, stripWind.Length) { rho = rho, sound = sound, fuselage = fuselageForce, aileron = (float)aileron, elevator = (float)elevator, rudder = (float)rudder, wingTilt = model.tiltWing ? (90 - WingTilt()) * Num.Deg : 0 };
             for (int i = 0; i < omega.Length; i++) { s.omega[i] = (float)omega[i]; s.collective[i] = (float)collective[i]; s.inflow[i] = (float)inflow[i]; s.tilt[i] = (float)tilt[i]; s.thrust[i] = (float)thrust[i]; s.hub[i] = hubAir[i]; }
             Array.Copy(model.wing.stripLift, s.lift, s.lift.Length); Array.Copy(model.wing.stripDrag, s.drag, s.drag.Length);
             return s;

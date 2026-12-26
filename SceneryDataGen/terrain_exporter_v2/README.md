@@ -113,7 +113,7 @@ template, set the region box, and set the output folder to a new folder inside
 `TerrainData`, such as `TerrainData/Tokyo`. Use GLO-30 and an OSM extract for the best
 detail.
 
-**Tokyo** (`settings_tokyo.json`, cell `+35+139`, 30 m heights and 15 m land classes, about 80 MB):
+**Tokyo** (`settings_tokyo.json`, cell `+35+139`, 30 m heights and 7 m land classes, about 230 MB):
 
 ```
 py -3.13 gsi_dem.py --lat 35 --lon 139 --out G:/TerrainSources/gsi/dem10b_+35+139.tif
@@ -123,6 +123,11 @@ py -3.13 terrain_exporter.py --config settings_tokyo.json --nogui --download
 `gsi_dem.py` comes first because GLO-30 is a surface model: in a city its ground includes the
 buildings, so towers become hills. GSI's 10 m DEM is the ground itself. The exporter takes the finer
 source where it has data and GLO-30 elsewhere. Credit: Geospatial Information Authority of Japan.
+
+Rivers, canals and the coast come from OpenStreetMap's outlines. WorldCover's 10 m pixels blur the same
+water over its banks, so `water_fringe_m` (0 = off, 40 here) gives such pixels near mapped water the class of
+the land beside them. `water_min_ha` (0 = off, 2 here) does the same to small unmapped patches, which among
+towers are mostly shadows. Larger water that OpenStreetMap lacks is kept.
 
 **Exporting at world scale.**
 - The coastline shapefile is converted once to a GeoPackage beside it, which has a spatial

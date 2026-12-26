@@ -67,7 +67,8 @@ namespace SoraFlightLab.Evtol
             {
                 // The probe freezes; after a second the monitor swaps to GNSS ground speed.
                 s.airspeed = sim.time - airspeedLostAt < 1 ? frozenSpeed : Math.Sqrt(s.velocity.x * s.velocity.x + s.velocity.z * s.velocity.z);
-                s.airVelocity = new Double3(0, 0, s.airspeed);
+                // No flow angles either: assume still air ahead, so the path through the air is the one over the ground.
+                Double3 body = s.attitude.Conjugate.Rotate(s.velocity); s.airVelocity = new Double3(0, body.y, body.z);
             }
             return s;
         }

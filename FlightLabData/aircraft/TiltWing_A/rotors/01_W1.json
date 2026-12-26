@@ -1,11 +1,11 @@
 {
     "name": "W1",
-    "x": -4.6,
+    "x": -2.6,
     "y": 0.9,
-    "z": 1.0,
+    "z": 7.0,
     "spin": 1,
     "blades": 5,
-    "radius": 1.3,
+    "radius": 1.4,
     "rootCutout": 0.18,
     "airfoil": "ROTOR12",
     "stations": [

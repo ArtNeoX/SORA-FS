@@ -1,0 +1,35 @@
+{
+    "id": "TokyoRooftop",
+    "name": "Rooftop landing: Tower 5 roof",
+    "city": true,
+    "start": {
+        "x": 5555.84861664889,
+        "y": -31.491782753117279,
+        "z": -4637.071537788976
+    },
+    "waypoints": [
+        {
+            "x": 1202.08152801713,
+            "y": 278.3676554203033,
+            "z": -1202.0815280171314
+        }
+    ],
+    "pad": {
+        "x": 0.0,
+        "y": 202.0,
+        "z": 0.0
+    },
+    "padRadius": 9.0,
+    "gateHeight": 43.32042311665359,
+    "cruiseAltitude": 278.3676554203033,
+    "cruiseSpeed": 0.0,
+    "wind": {
+        "speed": 0.0,
+        "fromDeg": 315.0,
+        "shearExponent": 0.27,
+        "turbulence": 0.15,
+        "buildings": true
+    },
+    "failures": [],
+    "timeLimit": 900.0
+}

@@ -6,9 +6,8 @@ using UnityEngine.Rendering;
 
 namespace SoraFlightLab.Lab
 {
-    /// The force beams of SORA FS for the lab's own aerodynamics: lift and drag of every vortex
-    /// lattice strip and of every blade element on every blade, in the colours the globe
-    /// simulator uses. Wing and blade beams are loads per metre of span, so their length does not
+    /// The force beams of SORA FS for the lab's own aerodynamics: lift and drag of every blade
+    /// element on the wings and on every rotor blade, in the colours the globe simulator uses. Wing and blade beams are loads per metre of span, so their length does not
     /// depend on how finely the model is divided. One mesh, facing the camera, rebuilt per frame.
     public sealed class ForceView
     {
@@ -22,8 +21,9 @@ namespace SoraFlightLab.Lab
 
         public ForceView(Transform aircraft, Material material)
         {
-            go = new GameObject("Forces") { hideFlags = HideFlags.DontSave }; go.transform.SetParent(aircraft.parent, false);
-            mesh = new Mesh { name = "Forces", hideFlags = HideFlags.DontSave, indexFormat = IndexFormat.UInt32 }; mesh.MarkDynamic();
+            // No DontSave here: at the scene root it would outlive Play, and the next session would draw over the old arrows.
+            go = new GameObject("Forces"); go.transform.SetParent(aircraft.parent, false);
+            mesh = new Mesh { name = "Forces", indexFormat = IndexFormat.UInt32 }; mesh.MarkDynamic();
             go.AddComponent<MeshFilter>().sharedMesh = mesh; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = material; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; go.SetActive(false);
         }
 
@@ -36,7 +36,7 @@ namespace SoraFlightLab.Lab
             Vector3 lastL = default, lastD = default; int surface = -1, side = 0;
             for (int i = 0; i < s.lift.Length; i++)
             {
-                WingStrip w = m.wing.strips[i]; Vector3 o = VortexLattice.StripPosition(w, s.wingTilt).ToVector3(); float per = 1 / (float)w.width;
+                WingStrip w = m.wing.strips[i]; Vector3 o = WingBet.StripPosition(w, s.wingTilt).ToVector3(); float per = 1 / (float)w.width;
                 Vector3 l = o + s.lift[i].ToVector3() * (MetresPerLoad * per), d = o + s.drag[i].ToVector3() * (MetresPerWingDrag * per); Beam(o, l, 0.035f, Lift); Beam(o, d, 0.035f, Drag);
                 // The curve through the tips is the span loading.
                 if (w.surface == surface && w.side == side) { Beam(lastL, l, 0.02f, Lift); Beam(lastD, d, 0.02f, Drag); }

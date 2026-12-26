@@ -1,0 +1,31 @@
+{
+    "batteryMassKg": 871.8435764990019,
+    "specificEnergyWhKg": 360.0,
+    "usableFraction": 0.9,
+    "maxSpecificPowerWKg": 4600.0,
+    "batteryX": 0.0,
+    "batteryY": -0.5,
+    "batteryZ": 0.6,
+    "motors": [
+        {
+            "rotor": "W1",
+            "maxPowerKw": 500.0,
+            "efficiency": 0.93
+        },
+        {
+            "rotor": "W4",
+            "maxPowerKw": 500.0,
+            "efficiency": 0.93
+        },
+        {
+            "rotor": "A1",
+            "maxPowerKw": 116.69950274764536,
+            "efficiency": 0.93
+        },
+        {
+            "rotor": "A2",
+            "maxPowerKw": 116.69950274764536,
+            "efficiency": 0.93
+        }
+    ]
+}

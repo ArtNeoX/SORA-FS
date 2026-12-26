@@ -48,7 +48,7 @@ namespace SoraFlightLab.Evtol
             double accel = 2.5;
             if (phase == FlightPhase.Takeoff)
             {
-                double top = Math.Max(sc.start.y + 20, 0);
+                double top = Math.Max(sc.start.y + sc.climbOut, 0);
                 Double3 hold = new Double3(sc.start.x - p.x, 0, sc.start.z - p.z) * 0.5;
                 vel = Limit(hold, 3); vel.y = Num.Clamp(0.8 * (top + 3 - p.y), 0.5, 3);
                 if (p.y > top) { phase = FlightPhase.Transition; speed = 0; }

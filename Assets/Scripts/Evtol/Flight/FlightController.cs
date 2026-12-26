@@ -28,7 +28,7 @@ namespace SoraFlightLab.Evtol
         readonly double[,] b; readonly double[] lo, hi, pref, u, v = new double[5], w = new double[5], res = new double[5];
         readonly bool[] known; readonly double[] failedFor;
         Double3 aeroF, aeroM; double alphaTrim, climbIntegral, betaFilter, tiltTarget; bool wingborne;
-        public double marginUsed, attitudeError, climbError;
+        double airPath; public double marginUsed, attitudeError, climbError;
         /// Speed at which the wing can carry everything; 0 without a wing.
         public readonly double WingborneSpeed;
         public bool Wingborne => wingborne;
@@ -48,7 +48,7 @@ namespace SoraFlightLab.Evtol
             aileronMoment = (Defl(0.1, 0, 0).moment - z0.moment) / (0.1 * q);
             WingLoads e = Defl(0, 0.1, 0); elevatorMoment = (e.moment - z0.moment) / (0.1 * q); elevatorLift = (e.force.y - z0.force.y) / (0.1 * q);
             rudderMoment = (Defl(0, 0, 0.1).moment - z0.moment) / (0.1 * q);
-            // Incidence limits from the lattice: 85 % of section maximum lift for control, 100 % for Vs.
+            // Incidence limits from the wing model: 85 % of section maximum lift for control, 100 % for Vs.
             double Limit(double loading)
             {
                 double x0 = -4 * Num.Deg, x1 = 16 * Num.Deg;
@@ -95,7 +95,10 @@ namespace SoraFlightLab.Evtol
             double share = 0, pitch; bool wing = m.HasWing;
             if (wing)
             {
-                if (va > 1.25 * vs) wingborne = true; else if (va < 1.12 * vs) wingborne = false;
+                // At 1.2 Vs and 85 % of maximum lift the wing still has a fifth more than the weight to stop
+                // a sink. A tilt-wing changes over by swinging the whole wing, so it does that later.
+                double on = m.tiltWing ? 1.25 : 1.33, off = m.tiltWing ? 1.12 : 1.20;
+                if (va > on * vs) wingborne = true; else if (va < off * vs) wingborne = false;
                 share = wingborne ? 1 : Num.Lerp(0.70, 1, Num.Smooth(0.75 * vs, 1.2 * vs, va));
             }
             double needF = mass * Double3.Dot(ah, fwd) - Double3.Dot(aeroW, fwd), needR = mass * Double3.Dot(ah, right) - (wingborne ? 0 : Double3.Dot(aeroW, right));
@@ -111,8 +114,11 @@ namespace SoraFlightLab.Evtol
                 double miss = (need * Math.Max(q, 50) - aeroF.y) / (clAlpha * Math.Max(q, 200));
                 alphaTrim = blend > 0.5 ? Num.Clamp(alphaTrim + 0.8 * miss * dt, -7 * Num.Deg, 3 * Num.Deg) : alphaTrim * (1 - dt);
                 double alpha = Num.Clamp((need - cl0) / clAlpha + alphaTrim, -8 * Num.Deg, alphaMax);
-                double gamma = va > 5 ? Math.Asin(Num.Clamp(s.velocity.y / va, -0.3, 0.3)) : 0;
-                pitch = Num.Lerp(hover, gamma + alpha, blend);
+                // The path through the air, not over the ground. In the downdraft behind a tower they
+                // differ by 5 degrees, and the wing would lose that much incidence when it needs it most.
+                double path = va > 5 ? Math.Asin(Num.Clamp(s.attitude.Rotate(s.airVelocity).y / va, -0.3, 0.3)) : 0;
+                airPath += (path - airPath) * dt / 0.5;
+                pitch = Num.Lerp(hover, airPath + alpha, blend);
             }
             double maxRoll = (wingborne ? 32 : 22) * Num.Deg;
             double roll = Num.Clamp(Math.Atan2(needR, vertical), -maxRoll, maxRoll);
@@ -209,7 +215,7 @@ namespace SoraFlightLab.Evtol
         public void Idle(double dt)
         {
             for (int i = 0; i < command.thrust.Length; i++) { command.thrust[i] = 0; command.tiltDeg[i] = tiltTarget = 0; }
-            command.aileron = command.elevator = command.rudder = 0; climbIntegral = alphaTrim = 0; wingborne = false;
+            command.aileron = command.elevator = command.rudder = 0; climbIntegral = alphaTrim = airPath = 0; wingborne = false;
         }
     }
 }

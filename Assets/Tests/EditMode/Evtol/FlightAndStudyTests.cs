@@ -32,6 +32,30 @@ namespace SoraFlightLab.Evtol.Tests
             Assert.That(s.result.failureHappened); Assert.That(s.result.success, s.result.outcome); Assert.That(s.result.recoveryTime, Is.GreaterThanOrEqualTo(0));
         }
 
+        /// Sinking air above 30 m, as behind a tall building.
+        sealed class Downdraft : IEnvironment
+        {
+            public Double3 Wind(Double3 p, double t) => p.y > 30 ? new Double3(0, -4, 0) : Double3.Zero;
+            public double SurfaceBelow(Double3 p) => 0; public bool Collides(Double3 p, double r) => false;
+        }
+
+        [TestCase(Configuration.LiftCruise)] [TestCase(Configuration.TiltRotor)]
+        public void HoldsItsPathInADowndraft(Configuration c)
+        {
+            AircraftDesign d = DesignLibrary.Create(c); double low = 0;
+            var s = new FlightSession(new AircraftModel(d, 6, 8), Scenario.FlatGround(), new Downdraft(), 1.4 * DesignAnalysis.Run(d, 0, false).stallSpeed, 1);
+            while (!s.done) { s.Step(); if (s.autopilot.phase == FlightPhase.Cruise || s.autopilot.phase == FlightPhase.Approach) low = Math.Min(low, s.autopilot.altitudeError); }
+            Assert.That(s.result.success, s.result.outcome); Assert.That(low, Is.GreaterThan(-10));
+        }
+
+        /// Still air only: in wind the ground-speed backup misjudges the airspeed, a known limit (README).
+        [TestCase(Configuration.LiftCruise)] [TestCase(Configuration.TiltRotor)]
+        public void LandsWithoutAnAirspeedSensorInStillAir(Configuration c)
+        {
+            Scenario sc = Scenario.FlatGround(); sc.failures.Add(new FailureEvent { kind = FailureKind.AirspeedLoss, trigger = FailureTrigger.Time, at = 40 });
+            FlightSession s = Fly(c, sc); Assert.That(s.result.failureHappened); Assert.That(s.result.success, s.result.outcome);
+        }
+
         [Test] public void SameSeedSameFlight()
         {
             Scenario sc = Scenario.FlatGround(); sc.wind.speed = 6;

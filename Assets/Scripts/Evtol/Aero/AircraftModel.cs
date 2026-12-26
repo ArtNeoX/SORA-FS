@@ -76,12 +76,12 @@ namespace SoraFlightLab.Evtol
     }
 
     /// Everything the analysis and the simulation need to know about one design, built once.
-    /// Not thread safe: the lattice keeps scratch space, so give each thread its own.
+    /// Not thread safe: the wing keeps scratch space, so give each thread its own.
     public sealed class AircraftModel
     {
         public readonly AircraftDesign design;
         public readonly MassModel mass;
-        public readonly VortexLattice wing;
+        public readonly WingBet wing;
         public readonly RotorUnit[] rotors;
         public readonly double wingArea, wingSpan, meanChord;
         public readonly double fuselageDragArea, parkedRotorDragArea;
@@ -91,13 +91,16 @@ namespace SoraFlightLab.Evtol
         public double Weight => mass.total * Num.G;
         public bool HasWing => wingArea > 0;
 
-        public AircraftModel(AircraftDesign d, int radial = 12, int azimuthal = 8)
+        /// Blade stations in flight; the analysis uses twice as many.
+        public const int FlightStations = 12;
+
+        public AircraftModel(AircraftDesign d, int radial = 24, int azimuthal = 8)
         {
             List<string> errors = d.Validate();
             if (errors.Count > 0) throw new ArgumentException(string.Join("\n", errors));
             design = d;
             mass = new MassModel(d);
-            wing = new VortexLattice(d);
+            wing = new WingBet(d);
             rotors = new RotorUnit[d.rotors.Count];
             for (int i = 0; i < rotors.Length; i++) rotors[i] = new RotorUnit(d.rotors[i], d.MotorFor(d.rotors[i]), radial, azimuthal);
             foreach (WingSurface w in d.wings)

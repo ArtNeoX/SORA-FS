@@ -180,6 +180,7 @@ GameObject:
   - component: {fileID: 376716744}
   - component: {fileID: 376716745}
   - component: {fileID: 376716747}
+  - component: {fileID: 376716748}
   m_Layer: 0
   m_Name: Camera
   m_TagString: MainCamera
@@ -313,6 +314,14 @@ MonoBehaviour:
   farMargin: 1.05
   minFar: 20000
   maxDepthRatio: 100000000
+--- !u!81 &376716748
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 376716743}
+  m_Enabled: 1
 --- !u!1001 &584322585
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -563,6 +572,7 @@ MonoBehaviour:
   cityView: {fileID: 1266502234}
   world: {fileID: 692572217}
   forceMaterial: {fileID: 2100000, guid: ca3a15a50f633e74e9d1f26a42949c84, type: 2}
+  rotorClip: {fileID: 8300000, guid: 5756cadbfd3a95246ab22e585f083072, type: 3}
   dataFolder: 
 --- !u!114 &692572215
 MonoBehaviour:

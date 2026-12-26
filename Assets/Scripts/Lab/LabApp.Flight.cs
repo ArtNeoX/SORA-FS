@@ -11,7 +11,7 @@ namespace SoraFlightLab.Lab
 {
     public sealed partial class LabApp
     {
-        /// Controls that exist once on the airfield page and once on the Tokyo page.
+        /// Controls that exist once on the heliport page and once on the Tokyo page.
         sealed class FlightUi
         {
             public VisualElement mission, result; public Label speed, height, power, note, eventsText; public Label[] hud; public LineChart altitude, speeds, watts, use, tilt; public Button[] modes; public Button play; public List<string> logs = new List<string>(); public int tab;
@@ -19,7 +19,7 @@ namespace SoraFlightLab.Lab
 
         readonly FlightUi[] fui = new FlightUi[2]; FlightUi U => fui[inCity ? 1 : 0];
         /// The city twice: on flat ground for the wind solver, and standing on the terrain.
-        CityData cityFlat, cityData; CityModel flatModel, city;
+        CityData cityFlat, cityData; CityModel flatModel; CityTiles tiles; readonly CityModel[] cities = new CityModel[2];
         UrbanWindField field; Task<UrbanWindField> solving; double fieldDir = double.NaN; bool inCity; int vertiport; GroundGrid missionGround;
         readonly WindSettings[] winds = { new WindSettings { speed = 0, buildings = false }, new WindSettings { speed = 6 } };
         readonly FailureEvent failure = new FailureEvent(); int seed = 1, cameraMode, rate = 1; bool showWind; float replanAt = -1;
@@ -29,23 +29,39 @@ namespace SoraFlightLab.Lab
         public FlightSession Session => flight; public bool Replaying => replay != null; public bool WindReady => field != null && solving == null;
         public Scenario ActiveScenario => scenario; public CityData City => cityData;
 
+        long cityStamp;
+
         void LoadCity()
         {
-            try { cityFlat = Store.LoadCity(); }
-            catch (Exception e) when (e is FormatException || e is System.IO.IOException) { UnityEngine.Debug.LogError("City not loaded, using the synthetic one: " + e.Message); cityFlat = CityModel.Synthetic(); }
+            cityStamp = Store.CityStamp();
+            tiles = null; try { tiles = Store.LoadCityTiles(); cityFlat = tiles != null ? tiles.District() : Store.LoadCity(); }
+            catch (Exception e) when (e is FormatException || e is System.IO.IOException) { UnityEngine.Debug.LogError("City not loaded, using the synthetic one: " + e.Message); tiles = null; cityFlat = CityModel.Synthetic(); }
             flatModel = new CityModel(cityFlat);
         }
 
-        void PlaceCity() { cityData = cityFlat.OnGround(grounds[1]); city = new CityModel(cityData, grounds[1]); cityView.Build(cityData, grounds[1]); }
+        /// Stands the city on the ground of a site. Only a tiled one reaches the heliport.
+        void PlaceCity(int s, double lat, double lon)
+        {
+            if (s == 1 && cityData == null) { cityData = cityFlat.OnGround(grounds[1]); if (tiles == null) { cities[1] = new CityModel(cityData, grounds[1]); cityView.Build(cityData, grounds[1]); } }
+            if (tiles != null && cities[s] == null) cities[s] = new CityModel(tiles, lat, lon, grounds[s], s == 1 ? cityData : null);
+            cityView.Follow(tiles, lat, lon, grounds[s], world, cities[s]);
+        }
 
-        /// The study flies in the city from a page that shows the airfield.
-        void NeedCity() { if (city != null) return; int here = site; MoveTo(1); MoveTo(here); }
+        /// Takes up a city exported since the last one was loaded.
+        void FreshCity()
+        {
+            if (study != null || fastRun != null || solving != null || Store.CityStamp() == cityStamp) return;
+            StopFlight(); LoadCity(); vertiport = 0; field = null; fieldDir = double.NaN; cityData = null; cities[0] = cities[1] = null; grounds[1] = null; site = -1; BuildMission(true);
+        }
+
+        /// The study flies in the city from a page that shows the heliport.
+        void NeedCity() { int here = site; FreshCity(); if (cities[1] == null) MoveTo(1); MoveTo(here); }
 
         static readonly string[] MissionTabs = { "Wind", "Failure", "Replay", "Controls" };
 
         void BuildFlightPage(VisualElement p, bool tokyo)
         {
-            var u = fui[tokyo ? 1 : 0] = new FlightUi(); u.mission = Ui.Window(p, tokyo ? "Tokyo rooftop mission" : "Airfield mission", "mission"); BuildMission(tokyo);
+            var u = fui[tokyo ? 1 : 0] = new FlightUi(); u.mission = Ui.Window(p, tokyo ? "Tokyo rooftop mission" : "Heliport mission", "mission"); BuildMission(tokyo);
 
             VisualElement m = Viewport(p), hud = Ui.Box(m, "card hud"); hud.pickingMode = PickingMode.Ignore; VisualElement big = Ui.Box(hud, "bigs");
             Label Big(string k) { VisualElement b = Ui.Box(big, "big"); Label v = Ui.Text(b, "0", "big-v"); Ui.Text(b, k, "big-k"); return v; }
@@ -56,7 +72,7 @@ namespace SoraFlightLab.Lab
             VisualElement bar = Ui.Box(m, "bar"); u.play = Ui.Button(bar, "Fly", TogglePlay, "main"); Ui.Button(bar, "Reset", () => EnterFlight(inCity)); Ui.Button(bar, "Run to end", RunFast); Ui.Box(bar, "bar-line");
             u.modes = new Button[3]; string[] mn = { "Autopilot", "Fly-by-wire", "Direct" }; for (int i = 0; i < 3; i++) { var q = (ControlMode)i; u.modes[i] = Ui.Button(bar, mn[i], () => SetMode(q)); }
             Ui.Box(bar, "bar-line"); var times = new List<string> { "1x", "2x", "5x", "10x" }; int[] rates = { 1, 2, 5, 10 }; var speed = new DropdownField(times, 0); speed.RegisterValueChangedCallback(_ => rate = rates[speed.index]); bar.Add(speed);
-            var cam = new DropdownField(new List<string> { "Chase", "Orbit", "Landing pad" }, 0); cam.RegisterValueChangedCallback(_ => cameraMode = cam.index); bar.Add(cam);
+            var cam = new DropdownField(new List<string> { "Chase", "Orbit", "Landing pad", "Landing area" }, 0); cam.RegisterValueChangedCallback(_ => cameraMode = cam.index); bar.Add(cam);
 
             ScrollView right = Scroll(Ui.Window(p, "Recording", "recording"), "grow"); u.result = Ui.Box(right, "fixed");
             LineChart C() { var c = new LineChart { scrub = Scrub }; right.Add(c); return c; }
@@ -68,7 +84,7 @@ namespace SoraFlightLab.Lab
             FlightUi u = fui[tokyo ? 1 : 0]; WindSettings w = winds[tokyo ? 1 : 0]; u.mission.Clear(); Ui.Tabs(u.mission, MissionTabs, u.tab, i => { u.tab = i; BuildMission(tokyo); }); ScrollView s = Scroll(u.mission, "grow"); VisualElement g;
             if (u.tab == 0)
             {
-                u.note = Ui.Text(s, tokyo ? cityFlat.name + ". Source: " + cityFlat.source + "." : "Chofu Airfield. Take off, transition, two waypoints and a landing 3 km away.", "note");
+                u.note = Ui.Text(s, tokyo ? "From Toyosu to Ichigaya, 7 km. " + cityFlat.name + ". Source: " + cityFlat.source + (tiles != null ? "." : ". Buildings cover " + (2 * cityFlat.halfSize / 1000).ToString("0.#") + " km around the landing point.") + " Choose the Landing area camera to look around the pad from the start." : "Tokyo Heliport. Take off, transition, a 12 km circuit and a landing on the next pad.", "note");
                 if (tokyo) { g = Ui.Group(s, "Landing pad", "one"); Ui.Choice(g, "pad", cityFlat.vertiports.ConvertAll(v => v.name + ", " + v.y.ToString("0") + " m up"), vertiport, i => { vertiport = i; EnterFlight(true); }); }
                 g = Ui.Group(s, "Wind", "one"); Ui.Number(g, "speed at 10 m", "m/s", w.speed, v => { w.speed = v; Replan(); }, 2, 1, 0, 25); Ui.Number(g, "from", "degrees, 315 is NW", w.fromDeg, v => { w.fromDeg = v; Replan(); }, 3, 0, 0, 360); Ui.Number(g, "turbulence", "intensity", w.turbulence, v => { w.turbulence = v; Replan(); }, 1, 2, 0, 0.6); Ui.Number(g, "gust seed", "", seed, v => { seed = (int)v; Replan(); }, 3, 0, 0, 999);
                 if (tokyo) { Ui.Check(g, "around buildings", "gusts, wakes and corner jets", w.buildings, v => { w.buildings = v; EnterFlight(true); }); Ui.Check(g, "show wind", "arrows at pad height", showWind, v => { showWind = v; DrawWind(); }); }
@@ -106,7 +122,7 @@ namespace SoraFlightLab.Lab
         void EnterFlight(bool tokyo)
         {
             inCity = tokyo; StopFlight(); if (Current == null || Page != (tokyo ? LabPage.Tokyo : LabPage.Flight)) return;
-            WindSettings w = winds[tokyo ? 1 : 0]; scenario = tokyo ? Scenario.Rooftop(cityData, w.speed, w.fromDeg, vertiport, grounds[1]) : Scenario.FlatGround(grounds[0]); scenario.wind = w; scenario = scenario.Clone(); missionGround = scenario.PlacePads(Ground);
+            WindSettings w = winds[tokyo ? 1 : 0]; scenario = tokyo ? Scenario.Rooftop(cities[1], w.speed, w.fromDeg, vertiport, grounds[1], CityStart) : Scenario.Circuit(grounds[0], cities[0]); scenario.wind = w; scenario = scenario.Clone(); missionGround = scenario.PlacePads(Ground);
             if (failure.kind != FailureKind.None) scenario.failures.Add(new FailureEvent { kind = failure.kind, trigger = failure.trigger, at = failure.at });
             cityView.Mark(scenario); if (tokyo && w.buildings && fieldDir != w.fromDeg && solving == null) { double from = w.fromDeg, sh = w.shearExponent; CityModel c = flatModel; solving = Task.Run(() => new UrbanWindField(c, from, sh)); fieldDir = from; }
             NewSession(); ListLogs(); DrawWind(); ShowFlight();
@@ -117,8 +133,8 @@ namespace SoraFlightLab.Lab
             flight = null; if (Current.Validate().Count > 0) return;
             Try(() =>
             {
-                var model = new AircraftModel(DesignStore.Clone(Current), 6, 8); double v = Analysis != null && Analysis.canCruise ? Analysis.stallSpeed > 0 ? Math.Max(1.4 * Analysis.stallSpeed, Math.Min(Analysis.cruiseSpeed, 0.9 * Analysis.maxSpeed)) : 0.65 * Analysis.maxSpeed : 25;
-                cgOffset = model.mass.cg.ToVector3(); flight = new FlightSession(model, scenario, new FlightEnvironment(scenario.wind, inCity ? city : null, inCity ? field : null, seed, missionGround), v, seed) { recordLoads = true }; leverLift = 0.625; leverTilt = 0; owed = 0;
+                var model = new AircraftModel(DesignStore.Clone(Current), AircraftModel.FlightStations, 8); double v = Analysis != null && Analysis.canCruise ? Analysis.stallSpeed > 0 ? Math.Max(1.4 * Analysis.stallSpeed, Math.Min(Analysis.cruiseSpeed, 0.9 * Analysis.maxSpeed)) : 0.65 * Analysis.maxSpeed : 25;
+                cgOffset = model.mass.cg.ToVector3(); flight = new FlightSession(model, scenario, new FlightEnvironment(scenario.wind, cities[inCity ? 1 : 0], inCity ? field : null, seed, missionGround), v, seed) { recordLoads = true }; leverLift = 0.625; leverTilt = 0; owed = 0;
             });
         }
 
@@ -261,11 +277,20 @@ namespace SoraFlightLab.Lab
             bool ready = s.qx != 0 || s.qy != 0 || s.qz != 0 || s.qw != 0; Quaternion q; Vector3 p;
             if (live != null) { Quat a = live.sim.attitude; q = new Quaternion((float)a.x, (float)a.y, (float)a.z, (float)a.w); p = live.sim.position.ToVector3(); }
             else if (ready) { q = new Quaternion(s.qx, s.qy, s.qz, s.qw); p = new Vector3(s.x, s.y, s.z); } else return;
-            aircraft.transform.SetPositionAndRotation(p - q * cgOffset, q); focus = p; string Whole(float x) => Math.Round(x).ToString("0"); U.speed.text = Whole(s.airspeed); U.height.text = Whole(p.y - (float)scenario.pad.y); U.power.text = Whole(s.power); aircraft.Animate(live != null && live.samples.Count > 0 ? live.sim : null, paused ? 0 : Time.deltaTime, s.tilt);
+            aircraft.transform.SetPositionAndRotation(p - q * cgOffset, q); focus = p; string Whole(float x) => Math.Round(x).ToString("0"); U.speed.text = Whole(s.airspeed); U.height.text = Whole(p.y - (float)scenario.pad.y); U.power.text = Whole(s.power); aircraft.Animate(live != null && live.samples.Count > 0 ? live.sim : null, live == null ? ReplayLoad : null, paused ? 0 : Time.deltaTime, s.tilt);
             string[] v = { (live != null && live.samples.Count == 0 ? "Ready" : ((FlightPhase)s.phase).ToString()) + (replay != null ? " (replay)" : ""), s.t.ToString("F1") + " s", s.groundSpeed.ToString("F1") + " m/s", s.climb.ToString("F1") + " m/s", s.pitch.ToString("F0") + " / " + s.roll.ToString("F0") + " deg", (Current.rotors.Exists(r => r.tilting) ? s.tilt.ToString("F0") + " deg" : "fixed"), s.wind.ToString("F1") + " m/s", (100 * s.margin).ToString("F0") + " %" };
             for (int i = 0; i < v.Length; i++) if (U.hud[i].text != v[i]) U.hud[i].text = v[i];
             int mode = replay != null ? s.mode : live != null ? (int)live.mode : 0; for (int i = 0; i < 3; i++) U.modes[i].EnableInClassList("on", i == mode);
             U.play.text = !paused ? "Pause" : replay != null ? "Play" : "Fly"; if (live != null && live.events.Count > 0) U.eventsText.text = string.Join("\n", live.events);
+        }
+
+        LoadState ReplayLoad => replay != null && replayLoads != null ? replayLoads[SampleIndex(replay, replayTime)] : null;
+
+        /// Rotors are heard while a flight or a replay with rotor speeds is running.
+        void UpdateSound()
+        {
+            bool on = Flying && !paused && fastRun == null; LoadState r = on ? ReplayLoad : null; FlightModel m = on && replay == null ? flight?.sim : null;
+            if (r != null && flight != null) sound.Set(flight.sim.model, i => r.omega[i], i => r.thrust[i]); else if (m != null) sound.Set(m.model, i => m.omega[i], i => m.thrust[i]); else sound.Silence();
         }
 
         void ShowFlight() { U.result.Clear(); U.eventsText.text = ""; Charts(new List<FlightSample>()); CursorAt(double.NaN); if (flight != null) ShowSample(default, flight); }

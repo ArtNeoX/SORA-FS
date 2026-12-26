@@ -9,7 +9,7 @@
     "motors": [
         {
             "rotor": "W1",
-            "maxPowerKw": 260.0,
+            "maxPowerKw": 360.0,
             "efficiency": 0.93
         },
         {
